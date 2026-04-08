@@ -1,79 +1,216 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { auditService } from '../../services/auditService';
-import Message from '../../components/common/Message';
 import Spinner from '../../components/common/Spinner';
 import './AuditPage.css';
+
+const DEFAULT_FILTERS = { entity: '', action: '', userId: '', dateFrom: '', dateTo: '' };
 
 const AuditPage = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState({ type: '', text: '' });
-  const [filters, setFilters] = useState({ entity: '', action: '', userId: '', dateFrom: '', dateTo: '' });
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [formData, setFormData] = useState({ action: 'CREATE', entity: '', entityId: '', details: '' });
+  const [submitting, setSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
 
-  useEffect(() => {
-    loadLogs();
-  }, []);
-
-  const loadLogs = async () => {
+  const loadLogs = useCallback(async (activeFilters) => {
     setLoading(true);
     try {
-      const res = await auditService.getLogs(filters);
-      setLogs(res.data);
+      const res = await auditService.getLogs(activeFilters);
+      setLogs(Array.isArray(res.data) ? res.data : (res.data ? [res.data] : []));
     } catch (error) {
-      showMessage('error', 'Erreur chargement logs');
+      console.error('Erreur chargement logs:', error);
+      setLogs([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const showMessage = (type, text) => {
-    setMessage({ type, text });
-    setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-  };
+  useEffect(() => {
+    loadLogs(DEFAULT_FILTERS);
+  }, [loadLogs]);
 
   const handleFilterChange = (e) => {
     setFilters({ ...filters, [e.target.name]: e.target.value });
   };
 
   const applyFilters = () => {
-    loadLogs();
+    loadLogs(filters);
   };
 
   const resetFilters = () => {
-    setFilters({ entity: '', action: '', userId: '', dateFrom: '', dateTo: '' });
-    setTimeout(() => loadLogs(), 0);
+    const nextFilters = { ...DEFAULT_FILTERS };
+    setFilters(nextFilters);
+    loadLogs(nextFilters);
+  };
+
+  const handleFormChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleCreateLog = async (e) => {
+    e.preventDefault();
+    if (!formData.entity.trim() || !formData.action) {
+      alert('L\'entité et l\'action sont requises');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      let details = {};
+      
+      // Try to parse details as JSON, or fallback to plain text
+      if (formData.details.trim()) {
+        try {
+          details = JSON.parse(formData.details);
+        } catch (parseError) {
+          // If not valid JSON, treat as plain text description
+          details = { description: formData.details.trim() };
+        }
+      }
+
+      await auditService.createLog(
+        formData.action,
+        formData.entity.trim(),
+        formData.entityId.trim() || null,
+        details
+      );
+      
+      setSuccessMessage('Log d\'audit créé avec succès');
+      setTimeout(() => setSuccessMessage(''), 3000);
+      
+      setFormData({ action: 'CREATE', entity: '', entityId: '', details: '' });
+      setShowCreateForm(false);
+      
+      loadLogs(DEFAULT_FILTERS);
+    } catch (error) {
+      console.error('Erreur création log:', error);
+      alert('Erreur lors de la création du log: ' + (error.response?.data?.message || error.message));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const getActionBadge = (action) => {
-    const colors = { CREATE: 'green', UPDATE: 'orange', DELETE: 'red', LOGIN: 'blue', LOGOUT: 'gray' };
-    return `badge-${colors[action] || 'gray'}`;
+    const colors = { 
+      CREATE: 'success', 
+      UPDATE: 'warning', 
+      DELETE: 'danger', 
+      LOGIN: 'info', 
+      LOGOUT: 'secondary' 
+    };
+    return `badge-${colors[action] || 'secondary'}`;
   };
 
   if (loading) return <Spinner size="large" text="Chargement des logs..." />;
 
   return (
-    <div className="page-container">
+    <div className="audit-container audit-page-prism">
       <div className="page-header">
-        <h1>Journal d'audit</h1>
-        <p>Historique des actions des utilisateurs</p>
+        <div>
+          <h1>Journal d'audit</h1>
+          <p>Historique des actions des utilisateurs</p>
+        </div>
+        <button 
+          onClick={() => setShowCreateForm(!showCreateForm)} 
+          className="btn btn-primary"
+        >
+          {showCreateForm ? 'Annuler' : '+ Créer un log'}
+        </button>
       </div>
 
-      {message.text && <Message type={message.type} message={message.text} onClose={() => setMessage({ type: '', text: '' })} />}
+      {successMessage && (
+        <div className="audit-success-message">
+          {successMessage}
+        </div>
+      )}
 
-      <div className="filters-bar">
-        <input type="text" name="entity" placeholder="Entité (client, product, invoice...)" value={filters.entity} onChange={handleFilterChange} />
-        <select name="action" value={filters.action} onChange={handleFilterChange}>
-          <option value="">Toutes actions</option>
-          <option value="CREATE">CREATE</option>
-          <option value="UPDATE">UPDATE</option>
-          <option value="DELETE">DELETE</option>
-          <option value="LOGIN">LOGIN</option>
-        </select>
-        <input type="text" name="userId" placeholder="ID utilisateur" value={filters.userId} onChange={handleFilterChange} />
-        <input type="date" name="dateFrom" placeholder="Du" value={filters.dateFrom} onChange={handleFilterChange} />
-        <input type="date" name="dateTo" placeholder="Au" value={filters.dateTo} onChange={handleFilterChange} />
-        <button onClick={applyFilters} className="btn-filter">Filtrer</button>
-        <button onClick={resetFilters} className="btn-reset">Réinitialiser</button>
+      {showCreateForm && (
+        <div className="audit-create-form">
+          <h3>Créer une entrée d'audit</h3>
+          <form onSubmit={handleCreateLog}>
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="action">Action</label>
+                <select 
+                  id="action" 
+                  name="action" 
+                  value={formData.action} 
+                  onChange={handleFormChange}
+                  className="audit-filter-select"
+                >
+                  <option value="CREATE">CREATE</option>
+                  <option value="UPDATE">UPDATE</option>
+                  <option value="DELETE">DELETE</option>
+                  <option value="LOGIN">LOGIN</option>
+                  <option value="LOGOUT">LOGOUT</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label htmlFor="entity">Entité</label>
+                <input 
+                  id="entity" 
+                  type="text" 
+                  name="entity" 
+                  placeholder="Ex: invoice, product, client..."
+                  value={formData.entity} 
+                  onChange={handleFormChange}
+                  className="audit-filter-input"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="entityId">ID Entité (optionnel)</label>
+                <input 
+                  id="entityId" 
+                  type="text" 
+                  name="entityId" 
+                  placeholder="Ex: 123"
+                  value={formData.entityId} 
+                  onChange={handleFormChange}
+                  className="audit-filter-input"
+                />
+              </div>
+            </div>
+            <div className="form-group full-width">
+              <label htmlFor="details">Détails (texte libre ou JSON optionnel)</label>
+              <textarea 
+                id="details" 
+                name="details" 
+                placeholder='Texte libre ou JSON: {"key": "value"}'
+                value={formData.details} 
+                onChange={handleFormChange}
+                className="audit-filter-input"
+                rows="4"
+              />
+            </div>
+            <button 
+              type="submit" 
+              disabled={submitting}
+              className="filter-btn active"
+            >
+              {submitting ? 'Création...' : 'Enregistrer'}
+            </button>
+          </form>
+        </div>
+      )}
+
+      <div className="search-filters">
+        <div className="filters">
+          <input type="text" className="audit-filter-input" name="entity" placeholder="Entité (client, product, invoice...)" value={filters.entity} onChange={handleFilterChange} />
+          <select className="audit-filter-select" name="action" value={filters.action} onChange={handleFilterChange}>
+            <option value="">Toutes actions</option>
+            <option value="CREATE">CREATE</option>
+            <option value="UPDATE">UPDATE</option>
+            <option value="DELETE">DELETE</option>
+            <option value="LOGIN">LOGIN</option>
+          </select>
+          <input type="text" className="audit-filter-input audit-filter-user" name="userId" placeholder="ID utilisateur" value={filters.userId} onChange={handleFilterChange} />
+          <input type="date" className="audit-filter-date" name="dateFrom" placeholder="Du" value={filters.dateFrom} onChange={handleFilterChange} />
+          <input type="date" className="audit-filter-date" name="dateTo" placeholder="Au" value={filters.dateTo} onChange={handleFilterChange} />
+          <button type="button" onClick={applyFilters} className="filter-btn active">Filtrer</button>
+          <button type="button" onClick={resetFilters} className="filter-btn">Réinitialiser</button>
+        </div>
       </div>
 
       <div className="list-section">
