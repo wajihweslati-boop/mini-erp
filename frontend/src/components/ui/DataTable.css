@@ -1,0 +1,522 @@
+/* ============================================================
+   MINI ERP - DATA TABLE COMPONENT
+   Professional table styling with sorting, loading, and responsive design
+   ============================================================ */
+
+/* ============================================================
+   TABLE WRAPPER
+   ============================================================ */
+
+.erp-datatable-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  border: 1px solid var(--table-border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  
+  /* Custom scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: var(--slate-300) transparent;
+}
+
+.erp-datatable-wrapper::-webkit-scrollbar {
+  height: 8px;
+}
+
+.erp-datatable-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.erp-datatable-wrapper::-webkit-scrollbar-thumb {
+  background: var(--slate-300);
+  border-radius: var(--radius-full);
+}
+
+.erp-datatable-wrapper::-webkit-scrollbar-thumb:hover {
+  background: var(--slate-400);
+}
+
+/* ============================================================
+   TABLE BASE
+   ============================================================ */
+
+.erp-datatable {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.erp-datatable--sticky-header .erp-datatable__head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* ============================================================
+   TABLE HEAD
+   ============================================================ */
+
+.erp-datatable__head {
+  background: var(--table-header-bg);
+}
+
+.erp-datatable__head .erp-datatable__row {
+  border-bottom: 1px solid var(--table-border);
+}
+
+/* ============================================================
+   HEADER CELLS
+   ============================================================ */
+
+.erp-datatable__header-cell {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  font-weight: var(--font-semibold);
+  font-size: var(--text-xs);
+  color: var(--table-header-text);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  white-space: nowrap;
+  background: var(--table-header-bg);
+  border-bottom: 1px solid var(--table-border);
+  user-select: none;
+}
+
+.erp-datatable__header-cell--compact {
+  padding: var(--space-2) var(--space-3);
+}
+
+.erp-datatable__header-cell--align-left {
+  text-align: left;
+}
+
+.erp-datatable__header-cell--align-center {
+  text-align: center;
+}
+
+.erp-datatable__header-cell--align-right {
+  text-align: right;
+}
+
+/* Sortable Header */
+.erp-datatable__header-cell--sortable {
+  cursor: pointer;
+  transition: var(--transition-colors);
+}
+
+.erp-datatable__header-cell--sortable:hover {
+  background: var(--slate-100);
+  color: var(--text-primary);
+}
+
+.erp-datatable__header-cell--sortable:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--border-focus);
+}
+
+.erp-datatable__header-cell--sorted-asc,
+.erp-datatable__header-cell--sorted-desc {
+  color: var(--interactive-primary);
+  background: var(--slate-100);
+}
+
+/* Header Content */
+.erp-datatable__header-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.erp-datatable__header-cell--align-center .erp-datatable__header-content {
+  justify-content: center;
+}
+
+.erp-datatable__header-cell--align-right .erp-datatable__header-content {
+  justify-content: flex-end;
+}
+
+.erp-datatable__header-text {
+  flex: 1;
+}
+
+/* Sort Icon */
+.erp-datatable__sort-icon {
+  flex-shrink: 0;
+  color: var(--slate-400);
+  transition: var(--transition-colors);
+}
+
+.erp-datatable__header-cell--sortable:hover .erp-datatable__sort-icon {
+  color: var(--slate-600);
+}
+
+.erp-datatable__sort-icon--active {
+  color: var(--interactive-primary);
+}
+
+/* ============================================================
+   TABLE BODY
+   ============================================================ */
+
+.erp-datatable__body {
+  background: var(--bg-elevated);
+}
+
+/* Striped Rows */
+.erp-datatable__body--striped .erp-datatable__row:nth-child(even) {
+  background: var(--table-stripe);
+}
+
+/* Hoverable Rows */
+.erp-datatable__body--hoverable .erp-datatable__row {
+  transition: background-color 140ms cubic-bezier(0.4, 0, 0.2, 1),
+              transform 140ms cubic-bezier(0.4, 0, 0.2, 1);
+  animation: tableRowIn 220ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+.erp-datatable__body--hoverable .erp-datatable__row:hover {
+  background: var(--table-row-hover);
+  transform: translateX(1px);
+}
+
+/* Loading State */
+.erp-datatable__body--loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ============================================================
+   TABLE ROW
+   ============================================================ */
+
+.erp-datatable__row {
+  border-bottom: 1px solid var(--table-border);
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+              transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.erp-datatable__body .erp-datatable__row:last-child {
+  border-bottom: none;
+}
+
+.erp-datatable__row--selected {
+  background: var(--info-50) !important;
+}
+
+.erp-datatable__row--clickable {
+  cursor: pointer;
+}
+
+.erp-datatable__row--clickable:hover {
+  transform: translateX(1px);
+}
+
+.erp-datatable__row--clickable:active {
+  transform: scale(1);
+  transition-duration: 100ms;
+}
+
+.erp-datatable__row--clickable:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--border-focus);
+}
+
+/* ============================================================
+   TABLE CELLS
+   ============================================================ */
+
+.erp-datatable__cell {
+  padding: var(--space-3) var(--space-4);
+  vertical-align: middle;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  line-height: var(--leading-normal);
+}
+
+.erp-datatable__cell--compact {
+  padding: var(--space-2) var(--space-3);
+}
+
+.erp-datatable__cell--align-left {
+  text-align: left;
+}
+
+.erp-datatable__cell--align-center {
+  text-align: center;
+}
+
+.erp-datatable__cell--align-right {
+  text-align: right;
+}
+
+.erp-datatable__cell--truncate {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+
+.erp-datatable__empty-row {
+  background: var(--bg-elevated);
+}
+
+.erp-datatable__empty-row:hover {
+  background: var(--bg-elevated) !important;
+}
+
+.erp-datatable__empty-cell {
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+}
+
+.erp-datatable__empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.erp-datatable__empty-icon {
+  color: var(--slate-300);
+}
+
+.erp-datatable__empty-title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.erp-datatable__empty-description {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+.erp-datatable__empty-actions {
+  margin-top: var(--space-2);
+}
+
+/* ============================================================
+   LOADING STATE / SKELETON
+   ============================================================ */
+
+.erp-datatable__loading-row {
+  border-bottom: 1px solid var(--table-border);
+}
+
+.erp-datatable__loading-row:last-child {
+  border-bottom: none;
+}
+
+.erp-datatable__skeleton {
+  height: 16px;
+  background: linear-gradient(
+    90deg,
+    var(--slate-200) 0%,
+    var(--slate-100) 50%,
+    var(--slate-200) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: var(--radius-sm);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes tableRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.erp-datatable__body--hoverable .erp-datatable__row:nth-child(1) { animation-delay: 40ms; }
+.erp-datatable__body--hoverable .erp-datatable__row:nth-child(2) { animation-delay: 80ms; }
+.erp-datatable__body--hoverable .erp-datatable__row:nth-child(3) { animation-delay: 120ms; }
+.erp-datatable__body--hoverable .erp-datatable__row:nth-child(4) { animation-delay: 160ms; }
+.erp-datatable__body--hoverable .erp-datatable__row:nth-child(5) { animation-delay: 200ms; }
+.erp-datatable__body--hoverable .erp-datatable__row:nth-child(n+6) { animation-delay: 240ms; }
+
+/* Vary skeleton widths for visual interest */
+.erp-datatable__loading-row td:nth-child(1) .erp-datatable__skeleton {
+  width: 60%;
+}
+
+.erp-datatable__loading-row td:nth-child(2) .erp-datatable__skeleton {
+  width: 80%;
+}
+
+.erp-datatable__loading-row td:nth-child(3) .erp-datatable__skeleton {
+  width: 50%;
+}
+
+.erp-datatable__loading-row td:nth-child(4) .erp-datatable__skeleton {
+  width: 70%;
+}
+
+.erp-datatable__loading-row td:nth-child(5) .erp-datatable__skeleton {
+  width: 40%;
+}
+
+.erp-datatable__loading-row td:nth-child(n+6) .erp-datatable__skeleton {
+  width: 55%;
+}
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+
+.dark-theme .erp-datatable-wrapper,
+[data-theme="dark"] .erp-datatable-wrapper {
+  scrollbar-color: var(--navy-600) transparent;
+}
+
+.dark-theme .erp-datatable-wrapper::-webkit-scrollbar-thumb,
+[data-theme="dark"] .erp-datatable-wrapper::-webkit-scrollbar-thumb {
+  background: var(--navy-600);
+}
+
+.dark-theme .erp-datatable-wrapper::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] .erp-datatable-wrapper::-webkit-scrollbar-thumb:hover {
+  background: var(--navy-500);
+}
+
+.dark-theme .erp-datatable__header-cell--sortable:hover,
+[data-theme="dark"] .erp-datatable__header-cell--sortable:hover {
+  background: var(--navy-700);
+}
+
+.dark-theme .erp-datatable__header-cell--sorted-asc,
+.dark-theme .erp-datatable__header-cell--sorted-desc,
+[data-theme="dark"] .erp-datatable__header-cell--sorted-asc,
+[data-theme="dark"] .erp-datatable__header-cell--sorted-desc {
+  background: var(--navy-700);
+  color: var(--navy-300);
+}
+
+.dark-theme .erp-datatable__sort-icon--active,
+[data-theme="dark"] .erp-datatable__sort-icon--active {
+  color: var(--navy-300);
+}
+
+.dark-theme .erp-datatable__row--selected,
+[data-theme="dark"] .erp-datatable__row--selected {
+  background: var(--info-50) !important;
+}
+
+.dark-theme .erp-datatable__empty-icon,
+[data-theme="dark"] .erp-datatable__empty-icon {
+  color: var(--navy-600);
+}
+
+.dark-theme .erp-datatable__skeleton,
+[data-theme="dark"] .erp-datatable__skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--navy-700) 0%,
+    var(--navy-600) 50%,
+    var(--navy-700) 100%
+  );
+  background-size: 200% 100%;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .erp-datatable {
+    min-width: 640px;
+  }
+
+  .erp-datatable__header-cell,
+  .erp-datatable__cell {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-xs);
+  }
+
+  .erp-datatable__header-cell:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: var(--table-header-bg);
+    box-shadow: 2px 0 0 var(--table-border);
+  }
+
+  .erp-datatable__cell:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--bg-elevated);
+    box-shadow: 2px 0 0 var(--table-border);
+  }
+
+  .erp-datatable__body--striped .erp-datatable__row:nth-child(even) .erp-datatable__cell:first-child {
+    background: var(--table-stripe);
+  }
+  
+  .erp-datatable__empty-cell {
+    padding: var(--space-8) var(--space-3);
+  }
+  
+  .erp-datatable__empty-content {
+    max-width: 240px;
+  }
+  
+  .erp-datatable__empty-icon {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .erp-datatable__empty-title {
+    font-size: var(--text-sm);
+  }
+  
+  .erp-datatable__empty-description {
+    font-size: var(--text-xs);
+  }
+}
+
+@media (max-width: 480px) {
+  .erp-datatable {
+    min-width: 520px;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .erp-datatable__skeleton {
+    animation: none;
+    background: var(--slate-200);
+  }
+  
+  .dark-theme .erp-datatable__skeleton,
+  [data-theme="dark"] .erp-datatable__skeleton {
+    background: var(--navy-700);
+  }
+  
+  .erp-datatable__row,
+  .erp-datatable__header-cell {
+    transition: none;
+    animation: none;
+    transform: none;
+  }
+}

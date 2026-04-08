@@ -1,0 +1,40 @@
+🔐 Clés Stripe - Configuration Complète
+
+VOUS AVEZ FOURNI :
+✅ Clé publique (Frontend): pk_test_51THrUFEtEpmouvrgJ9FS3Wr4IP3FNjwSMzwhl2kRBKE7AbAlVg5tkKJV1I1u1TuZXxABul5FroPq8UociLK8Xoj000MUXCwYN0
+
+MAINTENANT, IL FAUT AJOUTER :
+❌ Clé secrète (Backend): sk_test_...
+
+⚡ ÉTAPES RAPIDES :
+
+1️⃣ Allez sur https://dashboard.stripe.com/apikeys
+
+2️⃣ Vous verrez deux clés :
+   - "Publishable key" = pk_test_... (FRONTEND) ✅ FAIT
+   - "Secret key" = sk_test_... (BACKEND) ❌ À FAIRE
+
+3️⃣ Copiez la "Secret key" (elle commence par sk_test_)
+
+4️⃣ Ouvrez backend/.env et remplacez :
+
+   AVANT:
+   STRIPE_SECRET_KEY=sk_test_YOUR_SECRET_KEY_HERE
+
+   APRÈS:
+   STRIPE_SECRET_KEY=sk_test_votre_clé_secrète_ici
+
+5️⃣ Redémarrez le backend :
+   cd backend
+   npm run dev
+
+✅ C'EST BON !
+
+---
+
+FICHIERS DÉJÀ MIS À JOUR :
+✅ frontend/.env - Clé publique (pk_test_51THrU...)
+✅ frontend/.env.local - Clé publique (pk_test_51THrU...)
+✅ backend/.env - Placeholder pour clé secrète
+
+PRÊT À TESTER ;)

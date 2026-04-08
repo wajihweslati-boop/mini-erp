@@ -1,0 +1,639 @@
+/* ============================================================
+   INPUT COMPONENT STYLES
+   Professional Form Components for Mini ERP
+   ============================================================ */
+
+/* Base Input Wrapper */
+.erp-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: auto;
+}
+
+.erp-input-wrapper.erp-input-fullwidth {
+  width: 100%;
+}
+
+/* Label */
+.erp-input-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-primary);
+  line-height: var(--leading-normal);
+}
+
+.erp-input-required {
+  color: var(--danger-500);
+  font-weight: var(--font-semibold);
+}
+
+/* Input Container (for icons) */
+.erp-input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Base Input Styles */
+.erp-input {
+  width: 100%;
+  height: var(--input-height);
+  padding: 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--input-text);
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+  outline: none;
+  transition: var(--transition-colors), var(--transition-shadow), var(--transition-transform);
+}
+
+.erp-input::placeholder {
+  color: var(--input-placeholder);
+}
+
+/* Focus State */
+.erp-input:focus {
+  border-color: var(--input-border-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+/* Hover State */
+.erp-input:hover:not(:focus):not(:disabled) {
+  border-color: var(--slate-400);
+  box-shadow: 0 0 0 1px rgba(214, 158, 46, 0.12);
+}
+
+/* Disabled State */
+.erp-input:disabled {
+  background-color: var(--bg-tertiary);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Error State */
+.erp-input-wrapper.erp-input-error .erp-input {
+  border-color: var(--danger-500);
+}
+
+.erp-input-wrapper.erp-input-error .erp-input:focus {
+  border-color: var(--danger-500);
+  box-shadow: var(--shadow-focus-danger);
+}
+
+/* ============================================================
+   SIZE VARIANTS
+   ============================================================ */
+
+/* Small */
+.erp-input-wrapper.erp-input-sm .erp-input {
+  height: var(--input-height-sm);
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.erp-input-wrapper.erp-input-sm .erp-input-label {
+  font-size: var(--text-xs);
+}
+
+.erp-input-wrapper.erp-input-sm .erp-input-icon-left {
+  left: var(--space-2);
+}
+
+.erp-input-wrapper.erp-input-sm .erp-input-icon-right {
+  right: var(--space-2);
+}
+
+.erp-input-wrapper.erp-input-sm .erp-input.has-left-icon {
+  padding-left: calc(var(--space-2) + 20px + var(--space-1));
+}
+
+.erp-input-wrapper.erp-input-sm .erp-input.has-right-icon {
+  padding-right: calc(var(--space-2) + 20px + var(--space-1));
+}
+
+/* Large */
+.erp-input-wrapper.erp-input-lg .erp-input {
+  height: var(--input-height-lg);
+  padding: 0 var(--space-4);
+  font-size: var(--text-lg);
+}
+
+.erp-input-wrapper.erp-input-lg .erp-input-label {
+  font-size: var(--text-base);
+}
+
+.erp-input-wrapper.erp-input-lg .erp-input-icon-left {
+  left: var(--space-4);
+}
+
+.erp-input-wrapper.erp-input-lg .erp-input-icon-right {
+  right: var(--space-4);
+}
+
+.erp-input-wrapper.erp-input-lg .erp-input.has-left-icon {
+  padding-left: calc(var(--space-4) + 24px + var(--space-2));
+}
+
+.erp-input-wrapper.erp-input-lg .erp-input.has-right-icon {
+  padding-right: calc(var(--space-4) + 24px + var(--space-2));
+}
+
+/* ============================================================
+   ICONS
+   ============================================================ */
+
+.erp-input-icon {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+  pointer-events: none;
+  transition: var(--transition-colors);
+}
+
+.erp-input-icon-left {
+  left: var(--space-3);
+}
+
+.erp-input-icon-right {
+  right: var(--space-3);
+}
+
+/* Icon colors when focused */
+.erp-input:focus ~ .erp-input-icon,
+.erp-input-container:focus-within .erp-input-icon {
+  color: var(--input-border-focus);
+}
+
+/* Clickable icons (like password toggle) */
+.erp-input-icon.erp-input-icon-clickable {
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1);
+}
+
+.erp-input-icon.erp-input-icon-clickable:hover {
+  color: var(--text-primary);
+  background-color: var(--interactive-secondary);
+}
+
+.erp-input-icon.erp-input-icon-clickable:focus {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Input with icons - padding adjustment */
+.erp-input.has-left-icon {
+  padding-left: calc(var(--space-3) + 20px + var(--space-2));
+}
+
+.erp-input.has-right-icon {
+  padding-right: calc(var(--space-3) + 20px + var(--space-2));
+}
+
+/* ============================================================
+   HELPER TEXT & ERROR MESSAGE
+   ============================================================ */
+
+.erp-input-helper {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  margin-top: var(--space-1);
+  line-height: var(--leading-normal);
+}
+
+.erp-input-error-message {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--danger-500);
+  margin-top: var(--space-1);
+  line-height: var(--leading-normal);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ============================================================
+   TEXTAREA
+   ============================================================ */
+
+.erp-textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--input-text);
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+  outline: none;
+  resize: vertical;
+  transition: var(--transition-colors), var(--transition-shadow), var(--transition-transform);
+  line-height: var(--leading-normal);
+}
+
+.erp-textarea::placeholder {
+  color: var(--input-placeholder);
+}
+
+.erp-textarea:focus {
+  border-color: var(--input-border-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.erp-textarea:hover:not(:focus):not(:disabled) {
+  border-color: var(--slate-400);
+  box-shadow: 0 0 0 1px rgba(214, 158, 46, 0.12);
+}
+
+.erp-textarea:disabled {
+  background-color: var(--bg-tertiary);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.7;
+  resize: none;
+}
+
+.erp-input-wrapper.erp-input-error .erp-textarea {
+  border-color: var(--danger-500);
+}
+
+.erp-input-wrapper.erp-input-error .erp-textarea:focus {
+  border-color: var(--danger-500);
+  box-shadow: var(--shadow-focus-danger);
+}
+
+/* Textarea sizes */
+.erp-input-wrapper.erp-input-sm .erp-textarea {
+  padding: var(--space-2);
+  font-size: var(--text-sm);
+  min-height: 80px;
+}
+
+.erp-input-wrapper.erp-input-lg .erp-textarea {
+  padding: var(--space-4);
+  font-size: var(--text-lg);
+  min-height: 120px;
+}
+
+/* ============================================================
+   SELECT
+   ============================================================ */
+
+.erp-select {
+  width: 100%;
+  height: var(--input-height);
+  padding: 0 var(--space-8) 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--input-text);
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-3) center;
+  background-size: 20px;
+  transition: var(--transition-colors), var(--transition-shadow), var(--transition-transform);
+}
+
+.erp-select:focus {
+  border-color: var(--input-border-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.erp-select:hover:not(:focus):not(:disabled) {
+  border-color: var(--slate-400);
+  box-shadow: 0 0 0 1px rgba(214, 158, 46, 0.12);
+}
+
+.erp-select:disabled {
+  background-color: var(--bg-tertiary);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.erp-select option {
+  background-color: var(--input-bg);
+  color: var(--input-text);
+  padding: var(--space-2);
+}
+
+.erp-input-wrapper.erp-input-error .erp-select {
+  border-color: var(--danger-500);
+}
+
+.erp-input-wrapper.erp-input-error .erp-select:focus {
+  border-color: var(--danger-500);
+  box-shadow: var(--shadow-focus-danger);
+}
+
+/* Select with left icon */
+.erp-select.has-left-icon {
+  padding-left: calc(var(--space-3) + 20px + var(--space-2));
+}
+
+/* Select sizes */
+.erp-input-wrapper.erp-input-sm .erp-select {
+  height: var(--input-height-sm);
+  padding: 0 var(--space-6) 0 var(--space-2);
+  font-size: var(--text-sm);
+  background-position: right var(--space-2) center;
+  background-size: 16px;
+}
+
+.erp-input-wrapper.erp-input-lg .erp-select {
+  height: var(--input-height-lg);
+  padding: 0 var(--space-10) 0 var(--space-4);
+  font-size: var(--text-lg);
+  background-position: right var(--space-4) center;
+  background-size: 24px;
+}
+
+/* ============================================================
+   CHECKBOX
+   ============================================================ */
+
+.erp-checkbox-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.erp-checkbox-wrapper.erp-checkbox-disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.erp-checkbox-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.erp-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+
+.erp-checkbox:disabled {
+  cursor: not-allowed;
+}
+
+.erp-checkbox-visual {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--input-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-colors), var(--transition-shadow);
+  pointer-events: none;
+}
+
+.erp-checkbox:hover:not(:disabled) ~ .erp-checkbox-visual {
+  border-color: var(--slate-400);
+}
+
+.erp-checkbox:focus ~ .erp-checkbox-visual {
+  border-color: var(--input-border-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.erp-checkbox:checked ~ .erp-checkbox-visual {
+  background-color: var(--interactive-primary);
+  border-color: var(--interactive-primary);
+}
+
+.erp-checkbox:checked:hover:not(:disabled) ~ .erp-checkbox-visual {
+  background-color: var(--interactive-primary-hover);
+  border-color: var(--interactive-primary-hover);
+}
+
+.erp-checkbox-icon {
+  color: var(--white);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: var(--transition-transform), var(--transition-opacity);
+}
+
+.erp-checkbox:checked ~ .erp-checkbox-visual .erp-checkbox-icon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.erp-checkbox-label {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  line-height: var(--leading-normal);
+  user-select: none;
+}
+
+.erp-checkbox-label .erp-input-required {
+  color: var(--danger-500);
+  font-weight: var(--font-semibold);
+}
+
+/* Checkbox sizes */
+.erp-checkbox-wrapper.erp-checkbox-sm .erp-checkbox-visual {
+  width: 16px;
+  height: 16px;
+}
+
+.erp-checkbox-wrapper.erp-checkbox-sm .erp-checkbox-label {
+  font-size: var(--text-xs);
+}
+
+.erp-checkbox-wrapper.erp-checkbox-lg .erp-checkbox-visual {
+  width: 22px;
+  height: 22px;
+}
+
+.erp-checkbox-wrapper.erp-checkbox-lg .erp-checkbox-label {
+  font-size: var(--text-base);
+}
+
+/* Checkbox error state */
+.erp-checkbox-wrapper.erp-checkbox-error .erp-checkbox-visual {
+  border-color: var(--danger-500);
+}
+
+.erp-checkbox-wrapper.erp-checkbox-error .erp-checkbox:focus ~ .erp-checkbox-visual {
+  box-shadow: var(--shadow-focus-danger);
+}
+
+/* ============================================================
+   SEARCH INPUT
+   ============================================================ */
+
+.erp-search-input {
+  position: relative;
+}
+
+.erp-search-input .erp-input {
+  padding-left: calc(var(--space-3) + 20px + var(--space-2));
+  padding-right: var(--space-3);
+}
+
+.erp-search-input .erp-input-icon-left {
+  left: var(--space-3);
+}
+
+.erp-search-input .erp-search-clear {
+  position: absolute;
+  right: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-colors);
+}
+
+.erp-search-input .erp-search-clear:hover {
+  color: var(--text-primary);
+  background-color: var(--interactive-secondary);
+}
+
+.erp-search-input .erp-search-clear:focus {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.erp-search-input .erp-input:not(:placeholder-shown) {
+  padding-right: calc(var(--space-3) + 20px + var(--space-2));
+}
+
+/* ============================================================
+   INPUT GROUP (for addon buttons/text)
+   ============================================================ */
+
+.erp-input-group {
+  display: flex;
+  align-items: stretch;
+}
+
+.erp-input-group .erp-input {
+  border-radius: 0;
+}
+
+.erp-input-group .erp-input:first-child {
+  border-top-left-radius: var(--input-radius);
+  border-bottom-left-radius: var(--input-radius);
+}
+
+.erp-input-group .erp-input:last-child {
+  border-top-right-radius: var(--input-radius);
+  border-bottom-right-radius: var(--input-radius);
+}
+
+.erp-input-group-addon {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--input-border);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.erp-input-group-addon:first-child {
+  border-right: none;
+  border-top-left-radius: var(--input-radius);
+  border-bottom-left-radius: var(--input-radius);
+}
+
+.erp-input-group-addon:last-child {
+  border-left: none;
+  border-top-right-radius: var(--input-radius);
+  border-bottom-right-radius: var(--input-radius);
+}
+
+/* ============================================================
+   DARK MODE ADJUSTMENTS
+   ============================================================ */
+
+.dark-theme .erp-select,
+[data-theme="dark"] .erp-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23A0AEC0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.dark-theme .erp-input:hover:not(:focus):not(:disabled),
+[data-theme="dark"] .erp-input:hover:not(:focus):not(:disabled),
+.dark-theme .erp-textarea:hover:not(:focus):not(:disabled),
+[data-theme="dark"] .erp-textarea:hover:not(:focus):not(:disabled),
+.dark-theme .erp-select:hover:not(:focus):not(:disabled),
+[data-theme="dark"] .erp-select:hover:not(:focus):not(:disabled) {
+  border-color: var(--navy-500);
+  box-shadow: 0 0 0 1px rgba(214, 158, 46, 0.18);
+}
+
+.dark-theme .erp-checkbox:hover:not(:disabled) ~ .erp-checkbox-visual,
+[data-theme="dark"] .erp-checkbox:hover:not(:disabled) ~ .erp-checkbox-visual {
+  border-color: var(--navy-500);
+}
+
+/* ============================================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .erp-input-wrapper {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .erp-input,
+  .erp-select {
+    min-height: 44px;
+  }
+
+  .erp-textarea {
+    min-height: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .erp-input,
+  .erp-select,
+  .erp-textarea {
+    font-size: var(--text-sm);
+  }
+
+  .erp-input-label {
+    font-size: var(--text-xs);
+  }
+}

@@ -1,0 +1,100 @@
+/* ============================================================
+   MINI ERP - GLOBAL STYLES
+   Import design system and base styles
+   ============================================================ */
+
+/* Design System Imports */
+@import './styles/design-tokens.css';
+@import './styles/typography.css';
+@import './styles/animations.css';
+@import './styles/utilities.css';
+
+/* ============================================================
+   GLOBAL RESET & BASE STYLES
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--transition-slow), color var(--transition-slow);
+}
+
+/* ============================================================
+   FOCUS STYLES
+   ============================================================ */
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   SCROLLBAR STYLES
+   ============================================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--slate-400);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--slate-500);
+}
+
+.dark-theme ::-webkit-scrollbar-track {
+  background: var(--navy-800);
+}
+
+.dark-theme ::-webkit-scrollbar-thumb {
+  background: var(--navy-600);
+}
+
+.dark-theme ::-webkit-scrollbar-thumb:hover {
+  background: var(--navy-500);
+}
+
+/* ============================================================
+   SELECTION STYLES
+   ============================================================ */
+
+::selection {
+  background-color: var(--navy-200);
+  color: var(--navy-900);
+}
+
+.dark-theme ::selection {
+  background-color: var(--navy-600);
+  color: var(--white);
+}
+:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}

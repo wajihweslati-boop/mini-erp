@@ -1,0 +1,87 @@
+.message {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  animation: slideInMessage 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1100;
+  min-width: 300px;
+  box-shadow: var(--shadow-lg);
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.message:hover {
+  transform: translateX(-4px);
+}
+
+.message-success { background: var(--success-600); color: var(--white); }
+.message-error { background: var(--danger-500); color: var(--white); }
+.message-info { background: var(--info-500); color: var(--white); }
+.message-warning { background: var(--warning-500); color: var(--white); }
+
+.message-close {
+  background: none;
+  border: none;
+  color: var(--white);
+  font-size: 1.2rem;
+  cursor: pointer;
+  margin-left: auto;
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0.8;
+}
+
+.message-close:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.message-close:active {
+  transform: scale(0.95);
+}
+
+@keyframes slideInMessage {
+  from { 
+    transform: translateX(100%); 
+    opacity: 0; 
+  }
+  to { 
+    transform: translateX(0); 
+    opacity: 1; 
+  }
+}
+
+/* Exit animation */
+.message-exit {
+  animation: slideOutMessage 200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes slideOutMessage {
+  from { 
+    transform: translateX(0); 
+    opacity: 1; 
+  }
+  to { 
+    transform: translateX(100%); 
+    opacity: 0; 
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .message {
+    animation: none;
+    transition: none;
+  }
+  
+  .message:hover {
+    transform: none;
+  }
+  
+  .message-close:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,437 @@
+/* ============================================================
+   MINI ERP - MODAL COMPONENT
+   Accessible modal dialog with animations and focus management
+   ============================================================ */
+
+/* ============================================================
+   OVERLAY
+   ============================================================ */
+
+.erp-modal__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-backdrop);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-6);
+  overflow-y: auto;
+  background: var(--overlay-backdrop);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  
+  /* Animation */
+  animation: fadeIn 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
+}
+
+.erp-modal__overlay--closing {
+  animation: fadeOut 140ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   DIALOG
+   ============================================================ */
+
+.erp-modal__dialog {
+  position: relative;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100vh - var(--space-12));
+  margin-top: var(--space-8);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  
+  /* Animation */
+  animation: slideInModal 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, opacity;
+}
+
+.erp-modal__dialog--closing {
+  animation: slideOutModal 140ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.erp-modal__dialog--centered {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+/* Size Variants */
+.erp-modal__dialog--sm {
+  max-width: 400px;
+}
+
+.erp-modal__dialog--md {
+  max-width: 520px;
+}
+
+.erp-modal__dialog--lg {
+  max-width: 720px;
+}
+
+.erp-modal__dialog--xl {
+  max-width: 960px;
+}
+
+.erp-modal__dialog--full {
+  max-width: calc(100vw - var(--space-12));
+  max-height: calc(100vh - var(--space-12));
+  width: calc(100vw - var(--space-12));
+  height: calc(100vh - var(--space-12));
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.erp-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--border-primary);
+  flex-shrink: 0;
+}
+
+.erp-modal__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  line-height: var(--leading-tight);
+}
+
+/* ============================================================
+   CLOSE BUTTON
+   ============================================================ */
+
+.erp-modal__close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.4, 0, 0.2, 1),
+              color 140ms cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 140ms cubic-bezier(0.4, 0, 0.2, 1),
+              transform 140ms cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+.erp-modal__close-btn:hover {
+  background: var(--interactive-secondary);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.erp-modal__close-btn:focus {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.erp-modal__close-btn:active {
+  background: var(--interactive-secondary-hover);
+  transform: translateY(0);
+}
+
+/* Floating close button (when no title) */
+.erp-modal__close-btn--floating {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 1;
+}
+
+/* ============================================================
+   BODY
+   ============================================================ */
+
+.erp-modal__body {
+  flex: 1;
+  padding: var(--space-6);
+  overflow-y: auto;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  
+  /* Custom scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: var(--slate-300) transparent;
+}
+
+.erp-modal__body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.erp-modal__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.erp-modal__body::-webkit-scrollbar-thumb {
+  background: var(--slate-300);
+  border-radius: var(--radius-full);
+}
+
+.erp-modal__body::-webkit-scrollbar-thumb:hover {
+  background: var(--slate-400);
+}
+
+/* Remove padding when no header/footer for full-bleed content */
+.erp-modal__dialog > .erp-modal__body:first-child {
+  padding-top: var(--space-6);
+}
+
+.erp-modal__dialog > .erp-modal__body:last-child {
+  padding-bottom: var(--space-6);
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+
+.erp-modal__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--border-primary);
+  background: var(--bg-tertiary);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  flex-shrink: 0;
+}
+
+.erp-modal__footer--align-left {
+  justify-content: flex-start;
+}
+
+.erp-modal__footer--align-center {
+  justify-content: center;
+}
+
+.erp-modal__footer--align-right {
+  justify-content: flex-end;
+}
+
+.erp-modal__footer--align-between {
+  justify-content: space-between;
+}
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+
+.dark-theme .erp-modal__overlay,
+[data-theme="dark"] .erp-modal__overlay {
+  background: var(--overlay-backdrop);
+}
+
+.dark-theme .erp-modal__close-btn:hover,
+[data-theme="dark"] .erp-modal__close-btn:hover {
+  background: var(--navy-700);
+}
+
+.dark-theme .erp-modal__close-btn:active,
+[data-theme="dark"] .erp-modal__close-btn:active {
+  background: var(--navy-600);
+}
+
+.dark-theme .erp-modal__body,
+[data-theme="dark"] .erp-modal__body {
+  scrollbar-color: var(--navy-600) transparent;
+}
+
+.dark-theme .erp-modal__body::-webkit-scrollbar-thumb,
+[data-theme="dark"] .erp-modal__body::-webkit-scrollbar-thumb {
+  background: var(--navy-600);
+}
+
+.dark-theme .erp-modal__body::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] .erp-modal__body::-webkit-scrollbar-thumb:hover {
+  background: var(--navy-500);
+}
+
+.dark-theme .erp-modal__footer,
+[data-theme="dark"] .erp-modal__footer {
+  background: var(--navy-900);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .erp-modal__overlay {
+    padding: var(--space-4);
+    align-items: flex-end;
+  }
+  
+  .erp-modal__dialog {
+    margin-top: auto;
+    margin-bottom: 0;
+    max-height: calc(100vh - var(--space-8));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  
+  .erp-modal__dialog--sm,
+  .erp-modal__dialog--md,
+  .erp-modal__dialog--lg,
+  .erp-modal__dialog--xl {
+    max-width: 100%;
+  }
+  
+  .erp-modal__dialog--full {
+    max-width: 100%;
+    width: 100%;
+    height: calc(100vh - var(--space-4));
+    max-height: calc(100vh - var(--space-4));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  
+  .erp-modal__header {
+    padding: var(--space-4) var(--space-5);
+  }
+  
+  .erp-modal__title {
+    font-size: var(--text-base);
+  }
+  
+  .erp-modal__body {
+    padding: var(--space-5);
+  }
+  
+  .erp-modal__footer {
+    padding: var(--space-4) var(--space-5);
+    flex-wrap: wrap;
+    border-radius: 0;
+  }
+  
+  .erp-modal__footer--align-right {
+    flex-direction: column-reverse;
+  }
+  
+  .erp-modal__footer--align-right > * {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .erp-modal__overlay {
+    padding: 0;
+  }
+  
+  .erp-modal__dialog {
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  
+  .erp-modal__dialog--full {
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  
+  .erp-modal__close-btn {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .erp-modal__close-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .erp-modal__overlay,
+  .erp-modal__dialog {
+    animation: none;
+  }
+  
+  .erp-modal__overlay--closing,
+  .erp-modal__dialog--closing {
+    animation: none;
+    opacity: 0;
+  }
+  
+  .erp-modal__close-btn {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ============================================================
+   UTILITY CLASSES FOR MODAL CONTENT
+   ============================================================ */
+
+/* For confirmation dialogs */
+.erp-modal__confirm-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto var(--space-4);
+  border-radius: var(--radius-full);
+}
+
+.erp-modal__confirm-icon--danger {
+  background: var(--danger-50);
+  color: var(--danger-500);
+}
+
+.erp-modal__confirm-icon--warning {
+  background: var(--warning-50);
+  color: var(--warning-500);
+}
+
+.erp-modal__confirm-icon--success {
+  background: var(--success-50);
+  color: var(--success-500);
+}
+
+.erp-modal__confirm-icon--info {
+  background: var(--info-50);
+  color: var(--info-500);
+}
+
+.erp-modal__confirm-text {
+  text-align: center;
+}
+
+.erp-modal__confirm-text h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.erp-modal__confirm-text p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}

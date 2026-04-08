@@ -1,0 +1,394 @@
+/* ============================================================
+   BUTTON COMPONENT STYLES
+   Professional button system for Mini ERP
+   ============================================================ */
+
+/* Base Button Styles */
+.btn {
+  /* Layout */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  
+  /* Typography */
+  font-family: var(--font-body);
+  font-weight: var(--btn-font-weight);
+  line-height: var(--leading-tight);
+  text-decoration: none;
+  white-space: nowrap;
+  
+  /* Sizing */
+  border-radius: var(--btn-radius);
+  border: 1px solid transparent;
+  
+  /* Interaction */
+  cursor: pointer;
+  user-select: none;
+  transition: transform 160ms cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 160ms cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 160ms cubic-bezier(0.4, 0, 0.2, 1),
+              color 160ms cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 160ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, box-shadow;
+  
+  /* Reset */
+  outline: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.btn:active:not(:disabled) {
+  transition-duration: 100ms;
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+/* ============================================================
+   SIZE VARIANTS
+   ============================================================ */
+
+.btn-sm {
+  height: var(--btn-height-sm);
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.btn-md {
+  height: var(--btn-height);
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.btn-lg {
+  height: var(--btn-height-lg);
+  padding: 0 var(--space-6);
+  font-size: var(--text-base);
+}
+
+/* ============================================================
+   VARIANT STYLES
+   ============================================================ */
+
+/* Primary - Navy background, white text */
+.btn-primary {
+  background-color: var(--navy-700);
+  color: var(--white);
+  border-color: var(--navy-700);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--navy-800);
+  border-color: var(--navy-800);
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: var(--shadow-sm), 0 0 0 1px rgba(214, 158, 46, 0.2);
+}
+
+.btn-primary:active:not(:disabled) {
+  background-color: var(--navy-900);
+  border-color: var(--navy-900);
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.btn-primary:focus-visible {
+  box-shadow: var(--shadow-focus-gold);
+}
+
+/* Secondary - White background, navy border */
+.btn-secondary {
+  background-color: var(--white);
+  color: var(--navy-700);
+  border-color: var(--navy-700);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--navy-50);
+  border-color: var(--navy-800);
+  color: var(--navy-800);
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: var(--shadow-xs), 0 0 0 1px rgba(214, 158, 46, 0.16);
+}
+
+.btn-secondary:active:not(:disabled) {
+  background-color: var(--navy-100);
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.btn-secondary:focus-visible {
+  box-shadow: var(--shadow-focus-gold);
+}
+
+/* Ghost - Transparent background */
+.btn-ghost {
+  background-color: transparent;
+  color: var(--navy-700);
+  border-color: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--slate-100);
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: 0 0 0 1px rgba(214, 158, 46, 0.12);
+}
+
+.btn-ghost:active:not(:disabled) {
+  background-color: var(--slate-200);
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.btn-ghost:focus-visible {
+  box-shadow: var(--shadow-focus-gold);
+}
+
+/* Danger - Red for destructive actions */
+.btn-danger {
+  background-color: var(--danger-600);
+  color: var(--white);
+  border-color: var(--danger-600);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--danger-700);
+  border-color: var(--danger-700);
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: var(--shadow-sm), 0 0 0 1px rgba(214, 158, 46, 0.12);
+}
+
+.btn-danger:active:not(:disabled) {
+  background-color: var(--danger-700);
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.btn-danger:focus-visible {
+  box-shadow: var(--shadow-focus-danger);
+}
+
+/* Success - Green for positive actions */
+.btn-success {
+  background-color: var(--success-600);
+  color: var(--white);
+  border-color: var(--success-600);
+}
+
+.btn-success:hover:not(:disabled) {
+  background-color: var(--success-700);
+  border-color: var(--success-700);
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: var(--shadow-sm), 0 0 0 1px rgba(214, 158, 46, 0.12);
+}
+
+.btn-success:active:not(:disabled) {
+  background-color: var(--success-700);
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.btn-success:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+/* Gold - Accent CTA */
+.btn-gold {
+  background-color: var(--gold-500);
+  color: var(--navy-900);
+  border-color: var(--gold-500);
+}
+
+.btn-gold:hover:not(:disabled) {
+  background-color: var(--gold-600);
+  border-color: var(--gold-600);
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: var(--shadow-sm), 0 0 0 1px rgba(10, 22, 40, 0.15);
+}
+
+.btn-gold:active:not(:disabled) {
+  background-color: var(--gold-700);
+  border-color: var(--gold-700);
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.btn-gold:focus-visible {
+  box-shadow: var(--shadow-focus-gold);
+}
+
+/* ============================================================
+   STATE STYLES
+   ============================================================ */
+
+/* Disabled State */
+.btn:disabled,
+.btn-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Loading State */
+.btn-loading {
+  cursor: wait;
+  pointer-events: none;
+}
+
+.btn-loading .btn-text {
+  opacity: 0.7;
+}
+
+/* Full Width */
+.btn-full-width {
+  width: 100%;
+}
+
+/* ============================================================
+   ICON STYLES
+   ============================================================ */
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-icon-left {
+  margin-right: calc(var(--space-1) * -1);
+}
+
+.btn-icon-right {
+  margin-left: calc(var(--space-1) * -1);
+}
+
+/* ============================================================
+   SPINNER STYLES
+   ============================================================ */
+
+.btn-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-spinner-icon {
+  animation: btn-spin 1s linear infinite;
+}
+
+@keyframes btn-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================================
+   DARK MODE ADJUSTMENTS
+   ============================================================ */
+
+.dark-theme .btn-primary,
+[data-theme="dark"] .btn-primary {
+  background-color: var(--navy-600);
+  border-color: var(--navy-600);
+}
+
+.dark-theme .btn-primary:hover:not(:disabled),
+[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+  background-color: var(--navy-500);
+  border-color: var(--navy-500);
+}
+
+.dark-theme .btn-secondary,
+[data-theme="dark"] .btn-secondary {
+  background-color: var(--navy-800);
+  color: var(--slate-100);
+  border-color: var(--navy-600);
+}
+
+.dark-theme .btn-secondary:hover:not(:disabled),
+[data-theme="dark"] .btn-secondary:hover:not(:disabled) {
+  background-color: var(--navy-700);
+  border-color: var(--navy-500);
+  color: var(--white);
+}
+
+.dark-theme .btn-ghost,
+[data-theme="dark"] .btn-ghost {
+  color: var(--slate-200);
+}
+
+.dark-theme .btn-ghost:hover:not(:disabled),
+[data-theme="dark"] .btn-ghost:hover:not(:disabled) {
+  background-color: var(--navy-800);
+}
+
+.dark-theme .btn-ghost:active:not(:disabled),
+[data-theme="dark"] .btn-ghost:active:not(:disabled) {
+  background-color: var(--navy-700);
+}
+
+.dark-theme .btn-gold,
+[data-theme="dark"] .btn-gold {
+  background-color: var(--gold-400);
+  border-color: var(--gold-400);
+  color: var(--navy-950);
+}
+
+.dark-theme .btn-gold:hover:not(:disabled),
+[data-theme="dark"] .btn-gold:hover:not(:disabled) {
+  background-color: var(--gold-300);
+  border-color: var(--gold-300);
+}
+
+/* ============================================================
+   BUTTON TEXT
+   ============================================================ */
+
+.btn-text {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .btn,
+  .btn-sm,
+  .btn-md,
+  .btn-lg {
+    min-height: 44px;
+  }
+
+  .btn-sm {
+    padding: 0 var(--space-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .btn {
+    font-size: var(--text-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled),
+  .btn-primary:hover:not(:disabled),
+  .btn-secondary:hover:not(:disabled),
+  .btn-ghost:hover:not(:disabled),
+  .btn-danger:hover:not(:disabled),
+  .btn-success:hover:not(:disabled),
+  .btn-gold:hover:not(:disabled) {
+    transition: none;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn-spinner-icon {
+    animation: none;
+  }
+}

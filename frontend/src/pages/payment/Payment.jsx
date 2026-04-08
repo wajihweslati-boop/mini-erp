@@ -1,0 +1,317 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { loadStripe } from '@stripe/stripe-js';
+import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
+import { 
+  CreditCard, 
+  Lock, 
+  CheckCircle, 
+  AlertTriangle, 
+  DollarSign, 
+  FileText, 
+  User, 
+  Mail,
+  Shield,
+  ArrowLeft
+} from 'lucide-react';
+import { paymentService } from '../../services/paymentService';
+import { invoiceService } from '../../services/invoiceService';
+import Message from '../../components/common/Message';
+import Spinner from '../../components/common/Spinner';
+import './Payment.css';
+
+// Vérifier que la clé Stripe est configurée
+const STRIPE_PUBLIC_KEY = process.env.REACT_APP_STRIPE_PUBLIC_KEY;
+
+const stripePromise = STRIPE_PUBLIC_KEY 
+  ? loadStripe(STRIPE_PUBLIC_KEY)
+  : Promise.resolve(null);
+
+const PaymentFormComponent = ({ invoice, onSuccess }) => {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState({ type: '', text: '' });
+
+  const showMessage = (type, text) => {
+    setMessage({ type, text });
+    setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!stripe || !elements) {
+      showMessage('error', 'Stripe non chargé');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // 1. Créer le PaymentIntent
+      const paymentData = await paymentService.createPaymentIntent(
+        invoice.amount,
+        invoice.id
+      );
+
+      // 2. Confirmer le paiement avec la carte
+      const { error, paymentIntent } = await stripe.confirmCardPayment(
+        paymentData.clientSecret,
+        {
+          payment_method: {
+            card: elements.getElement(CardElement),
+            billing_details: {
+              name: invoice.client?.nom + ' ' + invoice.client?.prenom,
+              email: invoice.client?.email
+            }
+          }
+        }
+      );
+
+      if (error) {
+        showMessage('error', error.message);
+      } else if (paymentIntent.status === 'succeeded') {
+        // 3. Mettre à jour le statut de la facture
+        await paymentService.updateInvoiceStatus(invoice.id, 'paid');
+        showMessage('success', 'Paiement réussi !');
+        setTimeout(() => onSuccess(), 1500);
+      } else {
+        showMessage('error', `Statut du paiement: ${paymentIntent.status}`);
+      }
+    } catch (error) {
+      showMessage('error', error.message || 'Erreur de paiement');
+      console.error('❌ Erreur:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="payment-form">
+      {message.text && (
+        <Message
+          type={message.type}
+          message={message.text}
+          onClose={() => setMessage({ type: '', text: '' })}
+        />
+      )}
+
+      <div className="form-section">
+        <div className="section-header">
+          <FileText className="section-icon" size={20} />
+          <h2>Détails de la facture</h2>
+        </div>
+        <div className="invoice-summary">
+          <div className="summary-row">
+            <div className="summary-label">
+              <FileText size={16} />
+              <span>Numéro de facture</span>
+            </div>
+            <strong>{invoice.invoice_number}</strong>
+          </div>
+          <div className="summary-row">
+            <div className="summary-label">
+              <User size={16} />
+              <span>Client</span>
+            </div>
+            <strong>{invoice.client?.nom} {invoice.client?.prenom}</strong>
+          </div>
+          <div className="summary-row">
+            <div className="summary-label">
+              <Mail size={16} />
+              <span>Email</span>
+            </div>
+            <strong>{invoice.client?.email}</strong>
+          </div>
+          <div className="summary-row total-row">
+            <div className="summary-label">
+              <DollarSign size={18} />
+              <span>Montant à payer</span>
+            </div>
+            <strong className="amount">{parseFloat(invoice.amount).toFixed(2)} €</strong>
+          </div>
+        </div>
+      </div>
+
+      <div className="form-section">
+        <div className="section-header">
+          <CreditCard className="section-icon" size={20} />
+          <h2>Informations de paiement</h2>
+        </div>
+        
+        <div className="payment-methods">
+          <div className="payment-method-badge active">
+            <CreditCard size={18} />
+            <span>Carte bancaire</span>
+          </div>
+        </div>
+
+        <div className="card-element-wrapper">
+          <div className="card-icon">
+            <CreditCard size={20} />
+          </div>
+          <CardElement
+            options={{
+              style: {
+                base: {
+                  fontSize: '16px',
+                  color: 'var(--text-primary)',
+                  fontFamily: 'var(--font-body)',
+                  '::placeholder': {
+                    color: 'var(--input-placeholder)',
+                  },
+                },
+                invalid: {
+                  color: 'var(--danger-500)',
+                  iconColor: 'var(--danger-500)',
+                },
+              },
+            }}
+          />
+        </div>
+        
+        <div className="security-badges">
+          <div className="security-badge">
+            <Lock size={16} />
+            <span>Connexion sécurisée SSL</span>
+          </div>
+          <div className="security-badge">
+            <Shield size={16} />
+            <span>Protection PCI DSS</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="form-actions">
+        <button
+          type="submit"
+          disabled={!stripe || loading}
+          className="btn-pay"
+        >
+          {loading ? (
+            <>
+              <Spinner size="small" text="" /> 
+              <span>Traitement en cours...</span>
+            </>
+          ) : (
+            <>
+              <CreditCard size={20} />
+              <span>Payer {parseFloat(invoice.amount).toFixed(2)} €</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      <div className="payment-info">
+        <Lock className="info-icon" size={18} />
+        <div className="info-content">
+          <p className="info-title">Paiement sécurisé via Stripe</p>
+          <p className="info-subtitle">Vos coordonnées bancaires ne sont jamais stockées sur nos serveurs</p>
+        </div>
+      </div>
+    </form>
+  );
+};
+
+const Payment = () => {
+  const { invoiceId } = useParams();
+  const navigate = useNavigate();
+  const [invoice, setInvoice] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState({ type: '', text: '' });
+
+  useEffect(() => {
+    loadInvoice();
+  }, [invoiceId]);
+
+  const loadInvoice = async () => {
+    try {
+      const response = await invoiceService.getById(invoiceId);
+      setInvoice(response?.data || response);
+    } catch (error) {
+      setMessage({ type: 'error', text: 'Facture non trouvée' });
+      setTimeout(() => navigate('/invoices'), 2000);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return <Spinner size="large" text="Chargement de la facture..." />;
+  }
+
+  if (!invoice) {
+    return (
+      <div className="payment-container">
+        <Message
+          type="error"
+          message={message.text || 'Erreur lors du chargement'}
+          onClose={() => navigate('/invoices')}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="payment-container">
+      <div className="page-header">
+        <div className="header-content">
+          <div className="header-icon">
+            <CreditCard size={32} />
+          </div>
+          <div className="header-text">
+            <p className="header-eyebrow">Checkout sécurisé</p>
+            <h1>Paiement de Facture</h1>
+            <p>Complétez le paiement de votre facture en toute sécurité</p>
+          </div>
+          <div className="header-actions">
+            <button onClick={() => navigate('/invoices')} className="btn-back" type="button">
+              <ArrowLeft size={18} />
+              <span>Retour</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {!STRIPE_PUBLIC_KEY ? (
+        <div className="payment-error-container">
+          <div className="error-content">
+            <div className="error-icon">
+              <AlertTriangle size={64} />
+            </div>
+            <h2>Configuration Stripe manquante</h2>
+            <p>La clé publique Stripe n'est pas configurée.</p>
+            <p className="small">Veuillez ajouter <code>REACT_APP_STRIPE_PUBLIC_KEY</code> au fichier <code>.env</code></p>
+            <button onClick={() => navigate('/invoices')} className="btn-back">
+              <ArrowLeft size={18} />
+              <span>Retour aux factures</span>
+            </button>
+          </div>
+        </div>
+      ) : invoice.status === 'paid' ? (
+        <div className="payment-success">
+          <div className="success-content">
+            <div className="success-icon">
+              <CheckCircle size={64} />
+            </div>
+            <h2>Facture déjà payée</h2>
+            <p>Cette facture a déjà été payée le {new Date(invoice.paid_date).toLocaleDateString('fr-FR')}</p>
+            <button onClick={() => navigate('/invoices')} className="btn-back">
+              <ArrowLeft size={18} />
+              <span>Retour aux factures</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <Elements stripe={stripePromise}>
+          <PaymentFormComponent
+            invoice={invoice}
+            onSuccess={() => navigate('/invoices')}
+          />
+        </Elements>
+      )}
+    </div>
+  );
+};
+
+export default Payment;

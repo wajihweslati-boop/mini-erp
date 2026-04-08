@@ -1,0 +1,409 @@
+/* ============================================================
+   MINI ERP DESIGN SYSTEM - DESIGN TOKENS
+   Corporate/Professional Theme - Deep Navy & Gold
+   ============================================================ */
+
+:root {
+  /* ============================================================
+     COLOR PALETTE
+     ============================================================ */
+  
+  /* Primary - Deep Navy Scale */
+  --navy-950: #050A12;
+  --navy-900: #0A1628;
+  --navy-800: #0F2744;
+  --navy-700: #1A365D;
+  --navy-600: #2C5282;
+  --navy-500: #3182CE;
+  --navy-400: #4299E1;
+  --navy-300: #63B3ED;
+  --navy-200: #90CDF4;
+  --navy-100: #BEE3F8;
+  --navy-50: #EBF8FF;
+
+  /* Accent - Gold Scale */
+  --gold-700: #975A16;
+  --gold-600: #B7791F;
+  --gold-500: #D69E2E;
+  --gold-400: #ECC94B;
+  --gold-300: #F6E05E;
+  --gold-200: #FAF089;
+  --gold-100: #FEFCBF;
+
+  /* Neutral - Slate Scale */
+  --slate-950: #0F172A;
+  --slate-900: #1A202C;
+  --slate-800: #2D3748;
+  --slate-700: #4A5568;
+  --slate-600: #5A6778;
+  --slate-500: #718096;
+  --slate-400: #A0AEC0;
+  --slate-300: #CBD5E0;
+  --slate-200: #E2E8F0;
+  --slate-100: #F7FAFC;
+  --slate-50: #FAFCFE;
+  --white: #FFFFFF;
+
+  /* Semantic Colors */
+  --success-700: #276749;
+  --success-600: #2F855A;
+  --success-500: #38A169;
+  --success-100: #C6F6D5;
+  --success-50: #F0FFF4;
+
+  --warning-700: #9C4221;
+  --warning-600: #C05621;
+  --warning-500: #DD6B20;
+  --warning-100: #FEEBC8;
+  --warning-50: #FFFAF0;
+
+  --danger-700: #9B2C2C;
+  --danger-600: #C53030;
+  --danger-500: #E53E3E;
+  --danger-100: #FED7D7;
+  --danger-50: #FFF5F5;
+
+  --info-700: #2A4365;
+  --info-600: #2B6CB0;
+  --info-500: #3182CE;
+  --info-100: #BEE3F8;
+  --info-50: #EBF8FF;
+
+  /* ============================================================
+     SEMANTIC COLOR ASSIGNMENTS - LIGHT MODE
+     ============================================================ */
+  
+  /* Backgrounds */
+  --bg-primary: var(--slate-50);
+  --bg-secondary: var(--white);
+  --bg-tertiary: var(--slate-100);
+  --bg-elevated: var(--white);
+  --bg-inverse: var(--navy-900);
+  --bg-sidebar: var(--navy-800);
+  --bg-navbar: var(--white);
+  
+  /* Text */
+  --text-primary: var(--slate-900);
+  --text-secondary: var(--slate-600);
+  --text-tertiary: var(--slate-500);
+  --text-muted: var(--slate-400);
+  --text-inverse: var(--white);
+  --text-link: var(--navy-600);
+  --text-link-hover: var(--navy-700);
+  
+  /* Borders */
+  --border-primary: var(--slate-200);
+  --border-secondary: var(--slate-300);
+  --border-focus: var(--navy-500);
+  --border-error: var(--danger-500);
+  
+  /* Interactive States */
+  --interactive-primary: var(--navy-700);
+  --interactive-primary-hover: var(--navy-800);
+  --interactive-primary-active: var(--navy-900);
+  --interactive-secondary: var(--slate-100);
+  --interactive-secondary-hover: var(--slate-200);
+  
+  /* Accent */
+  --accent-primary: var(--gold-500);
+  --accent-primary-hover: var(--gold-600);
+  --accent-subtle: var(--gold-100);
+
+  /* ============================================================
+     TYPOGRAPHY
+     ============================================================ */
+  
+  /* Font Families */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  
+  /* Font Sizes */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 1.875rem;    /* 30px */
+  --text-4xl: 2.25rem;     /* 36px */
+  --text-5xl: 3rem;        /* 48px */
+  
+  /* Font Weights */
+  --font-light: 300;
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+  
+  /* Line Heights */
+  --leading-none: 1;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose: 2;
+  
+  /* Letter Spacing */
+  --tracking-tighter: -0.05em;
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.1em;
+
+  /* ============================================================
+     SPACING
+     ============================================================ */
+  
+  --space-0: 0;
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+  --space-24: 6rem;     /* 96px */
+
+  /* ============================================================
+     BORDER RADIUS
+     ============================================================ */
+  
+  --radius-none: 0;
+  --radius-sm: 0.25rem;    /* 4px */
+  --radius-md: 0.5rem;     /* 8px - Primary radius */
+  --radius-lg: 0.75rem;    /* 12px */
+  --radius-xl: 1rem;       /* 16px */
+  --radius-2xl: 1.5rem;    /* 24px */
+  --radius-full: 9999px;
+
+  /* ============================================================
+     SHADOWS
+     ============================================================ */
+  
+  --shadow-xs: 0 1px 2px 0 rgba(10, 22, 40, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(10, 22, 40, 0.1), 0 1px 2px -1px rgba(10, 22, 40, 0.1);
+  --shadow-md: 0 4px 6px -1px rgba(10, 22, 40, 0.1), 0 2px 4px -2px rgba(10, 22, 40, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(10, 22, 40, 0.1), 0 4px 6px -4px rgba(10, 22, 40, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(10, 22, 40, 0.1), 0 8px 10px -6px rgba(10, 22, 40, 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgba(10, 22, 40, 0.25);
+  --shadow-inner: inset 0 2px 4px 0 rgba(10, 22, 40, 0.05);
+  
+  /* Focus Ring */
+  --shadow-focus: 0 0 0 3px rgba(49, 130, 206, 0.4);
+  --shadow-focus-gold: 0 0 0 3px rgba(214, 158, 46, 0.4);
+  --shadow-focus-danger: 0 0 0 3px rgba(229, 62, 62, 0.4);
+
+  /* ============================================================
+     TRANSITIONS
+     ============================================================ */
+  
+  --transition-fast: 100ms ease;
+  --transition-base: 150ms ease;
+  --transition-slow: 300ms ease;
+  --transition-slower: 500ms ease;
+  
+  /* Specific Transitions */
+  --transition-colors: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  --transition-transform: transform 150ms ease;
+  --transition-opacity: opacity 150ms ease;
+  --transition-shadow: box-shadow 150ms ease;
+  --transition-all: all 150ms ease;
+
+  /* ============================================================
+     Z-INDEX SCALE
+     ============================================================ */
+  
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+  --z-toast: 1080;
+
+  /* ============================================================
+     COMPONENT-SPECIFIC TOKENS
+     ============================================================ */
+  
+  /* Sidebar */
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 72px;
+  --sidebar-bg: var(--navy-800);
+  --sidebar-text: var(--slate-300);
+  --sidebar-text-active: var(--white);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-active-bg: rgba(255, 255, 255, 0.12);
+  --sidebar-active-accent: var(--gold-500);
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  
+  /* Navbar */
+  --navbar-height: 64px;
+  --navbar-bg: var(--white);
+  --navbar-border: var(--border-primary);
+  
+  /* Cards */
+  --card-bg: var(--white);
+  --card-border: var(--border-primary);
+  --card-shadow: var(--shadow-sm);
+  --card-shadow-hover: var(--shadow-md);
+  --card-radius: var(--radius-md);
+  
+  /* Inputs */
+  --input-bg: var(--white);
+  --input-border: var(--slate-300);
+  --input-border-focus: var(--navy-500);
+  --input-text: var(--text-primary);
+  --input-placeholder: var(--slate-400);
+  --input-radius: var(--radius-md);
+  --input-height: 2.5rem;
+  --input-height-sm: 2rem;
+  --input-height-lg: 3rem;
+  
+  /* Buttons */
+  --btn-radius: var(--radius-md);
+  --btn-font-weight: var(--font-semibold);
+  --btn-height: 2.5rem;
+  --btn-height-sm: 2rem;
+  --btn-height-lg: 3rem;
+  
+  /* Tables */
+  --table-header-bg: var(--slate-50);
+  --table-header-text: var(--slate-700);
+  --table-row-hover: var(--slate-50);
+  --table-border: var(--slate-200);
+  --table-stripe: var(--slate-50);
+
+  /* Compatibility aliases for legacy styles */
+  --gray-950: var(--slate-950);
+  --gray-900: var(--slate-900);
+  --gray-800: var(--slate-800);
+  --gray-700: var(--slate-700);
+  --gray-600: var(--slate-600);
+  --gray-500: var(--slate-500);
+  --gray-400: var(--slate-400);
+  --gray-300: var(--slate-300);
+  --gray-200: var(--slate-200);
+  --gray-100: var(--slate-100);
+  --gray-50: var(--slate-50);
+  --primary: var(--navy-700);
+  --secondary: var(--gold-500);
+  --border-color: var(--border-primary);
+  --bg-light: var(--bg-tertiary);
+  --card-shadow: var(--shadow-sm);
+  --card-shadow-hover: var(--shadow-md);
+  --transition: var(--transition-all);
+  --overlay-backdrop: rgba(10, 22, 40, 0.6);
+  --overlay-backdrop-strong: rgba(5, 10, 18, 0.7);
+  --surface-primary-subtle: rgba(49, 130, 206, 0.05);
+  --surface-success-subtle: rgba(56, 161, 105, 0.05);
+  --surface-warning-subtle: rgba(221, 107, 32, 0.05);
+  --surface-danger-subtle: rgba(229, 62, 62, 0.05);
+  --surface-gold-subtle: rgba(214, 158, 46, 0.08);
+  --surface-info-subtle: var(--surface-primary-subtle);
+  --gold-glow-faint: rgba(214, 158, 46, 0.03);
+  --gold-glow-soft: rgba(214, 158, 46, 0.05);
+  --navy-glow-faint: rgba(49, 130, 206, 0.03);
+  --banner-glow: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-bg-inverse: rgba(255, 255, 255, 0.2);
+  --glass-bg-inverse-strong: rgba(255, 255, 255, 0.3);
+  --glass-border-inverse: rgba(255, 255, 255, 0.3);
+}
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+
+.dark-theme,
+[data-theme="dark"] {
+  /* Backgrounds */
+  --bg-primary: var(--navy-950);
+  --bg-secondary: var(--navy-900);
+  --bg-tertiary: var(--navy-800);
+  --bg-elevated: var(--navy-800);
+  --bg-inverse: var(--white);
+  --bg-sidebar: var(--navy-950);
+  --bg-navbar: var(--navy-900);
+  
+  /* Text */
+  --text-primary: var(--slate-100);
+  --text-secondary: var(--slate-300);
+  --text-tertiary: var(--slate-400);
+  --text-muted: var(--slate-500);
+  --text-inverse: var(--navy-900);
+  --text-link: var(--navy-300);
+  --text-link-hover: var(--navy-200);
+  
+  /* Borders */
+  --border-primary: var(--navy-700);
+  --border-secondary: var(--navy-600);
+  --border-focus: var(--navy-400);
+  
+  /* Interactive */
+  --interactive-primary: var(--navy-600);
+  --interactive-primary-hover: var(--navy-500);
+  --interactive-primary-active: var(--navy-400);
+  --interactive-secondary: var(--navy-800);
+  --interactive-secondary-hover: var(--navy-700);
+  
+  /* Accent */
+  --accent-primary: var(--gold-400);
+  --accent-primary-hover: var(--gold-300);
+  --accent-subtle: rgba(214, 158, 46, 0.15);
+  
+  /* Semantic colors - dark mode adjustments */
+  --danger-50: rgba(229, 62, 62, 0.1);
+  --success-50: rgba(56, 161, 105, 0.1);
+  --warning-50: rgba(221, 107, 32, 0.1);
+  --info-50: rgba(49, 130, 206, 0.1);
+
+  /* Shadows - Adjusted for dark mode */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+  
+  /* Component-specific dark overrides */
+  --card-bg: var(--navy-800);
+  --card-border: var(--navy-700);
+  
+  --input-bg: var(--navy-800);
+  --input-border: var(--navy-600);
+  --input-border-focus: var(--navy-400);
+  --input-placeholder: var(--text-muted);
+  
+  --table-header-bg: var(--navy-800);
+  --table-header-text: var(--slate-300);
+  --table-row-hover: var(--navy-800);
+  --table-border: var(--navy-700);
+  --table-stripe: rgba(255, 255, 255, 0.02);
+  
+  --navbar-bg: var(--navy-900);
+  --navbar-border: var(--navy-700);
+  
+  /* Sidebar dark mode */
+  --sidebar-bg: var(--navy-950);
+  --sidebar-border: rgba(255, 255, 255, 0.05);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.06);
+  --sidebar-active-bg: rgba(255, 255, 255, 0.10);
+  --overlay-backdrop: rgba(5, 10, 18, 0.7);
+  --overlay-backdrop-strong: rgba(5, 10, 18, 0.8);
+  --surface-primary-subtle: rgba(49, 130, 206, 0.12);
+  --surface-success-subtle: rgba(56, 161, 105, 0.12);
+  --surface-warning-subtle: rgba(221, 107, 32, 0.12);
+  --surface-danger-subtle: rgba(229, 62, 62, 0.12);
+  --surface-gold-subtle: rgba(214, 158, 46, 0.12);
+  --surface-info-subtle: var(--surface-primary-subtle);
+  --banner-glow: rgba(255, 255, 255, 0.12);
+  --glass-bg: rgba(15, 23, 42, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.08);
+}
