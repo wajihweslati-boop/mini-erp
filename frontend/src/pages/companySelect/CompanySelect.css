@@ -25,17 +25,18 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--bg-primary);
   padding: 2rem;
 }
 
 .company-select-box {
-  background: var(--bg-secondary);
-  border-radius: 32px;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-primary);
   padding: 2.5rem;
   width: 100%;
   max-width: 1200px;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-xl);
   animation: fadeInUp 0.6s ease-out;
 }
 
@@ -94,18 +95,19 @@
 .logo-container {
   width: 80px;
   height: 80px;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  border-radius: 24px;
+  background: var(--navy-600);
+  border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 1rem;
   animation: pulse 2s infinite;
+  border: 2px solid var(--gold-500);
 }
 
 .logo-icon {
   font-size: 2.5rem;
-  color: white;
+  color: var(--gold-400);
 }
 
 .select-title {
@@ -140,19 +142,19 @@
 
 /* Carte entreprise */
 .company-card {
-  background: var(--bg-primary);
-  border-radius: 24px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
   padding: 1.5rem;
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-primary);
   animation: fadeInUp 0.5s ease backwards;
 }
 
 .company-card:hover {
   transform: translateY(-8px);
-  box-shadow: var(--hover-shadow);
-  border-color: #3b82f6;
+  box-shadow: var(--shadow-lg);
+  border-color: var(--gold-500);
 }
 
 .company-card:nth-child(1) { animation-delay: 0.1s; }
@@ -170,14 +172,15 @@
 .company-avatar {
   width: 55px;
   height: 55px;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  border-radius: 18px;
+  background: var(--navy-600);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.8rem;
   font-weight: 700;
-  color: white;
+  color: var(--gold-400);
+  border: 2px solid var(--gold-500);
 }
 
 .company-badge {
@@ -262,10 +265,10 @@
 .select-company-btn {
   width: 100%;
   padding: 0.8rem;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  color: white;
-  border: none;
-  border-radius: 14px;
+  background: var(--navy-600);
+  color: var(--gold-400);
+  border: 1px solid var(--gold-500);
+  border-radius: var(--radius-md);
   font-weight: 600;
   cursor: pointer;
   display: flex;
@@ -277,8 +280,9 @@
 }
 
 .select-company-btn:hover {
+  background: var(--navy-700);
   transform: translateY(-2px);
-  box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4);
+  box-shadow: var(--shadow-md);
 }
 
 .select-company-btn span {
@@ -293,10 +297,10 @@
 .no-companies {
   text-align: center;
   padding: 3rem;
-  background: var(--bg-primary);
-  border-radius: 24px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
   margin: 2rem 0;
-  border: 2px dashed var(--border-color);
+  border: 2px dashed var(--border-primary);
 }
 
 .no-companies-icon {
@@ -320,9 +324,9 @@
   width: 100%;
   padding: 1rem;
   background: transparent;
-  border: 2px dashed #3b82f6;
-  border-radius: 20px;
-  color: #3b82f6;
+  border: 2px dashed var(--gold-500);
+  border-radius: var(--radius-lg);
+  color: var(--gold-600);
   font-weight: 600;
   cursor: pointer;
   display: flex;
@@ -334,7 +338,7 @@
 }
 
 .create-company-btn:hover {
-  background: rgba(59, 130, 246, 0.1);
+  background: var(--gold-alpha-10);
   border-style: solid;
   transform: translateY(-2px);
 }
@@ -343,9 +347,9 @@
 .create-company-form {
   margin-top: 2rem;
   padding: 2rem;
-  background: var(--bg-primary);
-  border-radius: 24px;
-  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-primary);
   animation: slideUp 0.4s ease;
 }
 
@@ -390,18 +394,18 @@
 .form-group input {
   width: 100%;
   padding: 0.8rem 1rem;
-  border: 2px solid var(--border-color);
-  border-radius: 12px;
+  border: 2px solid var(--border-primary);
+  border-radius: var(--radius-md);
   font-size: 1rem;
-  background: var(--bg-secondary);
+  background: var(--bg-primary);
   color: var(--text-primary);
   transition: all 0.3s;
 }
 
 .form-group input:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--gold-500);
+  box-shadow: 0 0 0 3px var(--gold-alpha-10);
 }
 
 .form-group input.error {
@@ -431,31 +435,34 @@
 .btn-submit {
   flex: 1;
   padding: 0.8rem;
-  border: none;
-  border-radius: 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s;
 }
 
 .btn-cancel {
-  background: var(--border-color);
+  background: var(--bg-secondary);
   color: var(--text-secondary);
 }
 
 .btn-cancel:hover {
-  background: #ef4444;
-  color: white;
+  background: var(--error-50);
+  color: var(--error-600);
+  border-color: var(--error-200);
 }
 
 .btn-submit {
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  color: white;
+  background: var(--navy-600);
+  color: var(--gold-400);
+  border-color: var(--gold-500);
 }
 
 .btn-submit:hover:not(:disabled) {
+  background: var(--navy-700);
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+  box-shadow: var(--shadow-md);
 }
 
 .btn-submit:disabled {
