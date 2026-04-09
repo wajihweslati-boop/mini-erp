@@ -1,0 +1,140 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - img [ref=e7]
+      - generic [ref=e10]: MiniERP
+    - link "A Admin Administrateur" [ref=e11] [cursor=pointer]:
+      - /url: /profile
+      - generic [ref=e12]: A
+      - generic [ref=e13]:
+        - paragraph [ref=e14]: Admin
+        - paragraph [ref=e15]: Administrateur
+    - navigation [ref=e16]:
+      - link "Tableau de bord" [ref=e18] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e20]
+        - generic [ref=e25]: Tableau de bord
+      - link "Mon Entreprise" [ref=e27] [cursor=pointer]:
+        - /url: /mon-entreprise
+        - img [ref=e29]
+        - generic [ref=e33]: Mon Entreprise
+      - generic [ref=e34]:
+        - generic [ref=e35] [cursor=pointer]:
+          - img [ref=e37]
+          - generic [ref=e39]: Gestion
+          - img [ref=e41]
+        - generic [ref=e43]:
+          - link "Clients" [ref=e44] [cursor=pointer]:
+            - /url: /clients
+            - img [ref=e46]
+            - generic [ref=e51]: Clients
+          - link "Produits" [ref=e52] [cursor=pointer]:
+            - /url: /products
+            - img [ref=e54]
+            - generic [ref=e58]: Produits
+          - link "Mouvements de stock" [ref=e59] [cursor=pointer]:
+            - /url: /stock-movements
+            - img [ref=e61]
+            - generic [ref=e64]: Mouvements de stock
+      - generic [ref=e66] [cursor=pointer]:
+        - img [ref=e68]
+        - generic [ref=e71]: Facturation
+        - img [ref=e73]
+      - link "Utilisateurs" [ref=e76] [cursor=pointer]:
+        - /url: /users
+        - img [ref=e78]
+        - generic [ref=e81]: Utilisateurs
+      - link "Journal d'audit" [ref=e83] [cursor=pointer]:
+        - /url: /audit
+        - img [ref=e85]
+        - generic [ref=e88]: Journal d'audit
+    - generic [ref=e90] [cursor=pointer]:
+      - img [ref=e92]
+      - generic [ref=e95]: Déconnexion
+  - generic [ref=e96]:
+    - navigation [ref=e97]:
+      - generic [ref=e99]:
+        - generic [ref=e100]: Bienvenue sur Mini ERP
+        - generic [ref=e101]: Admin
+      - generic [ref=e102]:
+        - generic [ref=e103]:
+          - generic [ref=e104]: 8 avril 2026
+          - generic [ref=e105]: 15:40
+        - generic [ref=e108]:
+          - generic:
+            - img
+          - textbox "Rechercher clients, produits, factures..." [ref=e109]
+        - button "▼" [ref=e111] [cursor=pointer]:
+          - generic [ref=e112]: ▼
+        - button "Mode sombre" [ref=e113] [cursor=pointer]:
+          - img [ref=e114]
+        - button "2" [ref=e117] [cursor=pointer]:
+          - img [ref=e118]
+          - generic [ref=e121]: "2"
+        - button "A Admin" [ref=e123] [cursor=pointer]:
+          - generic [ref=e124]: A
+          - generic [ref=e125]: Admin
+          - img [ref=e126]
+    - main [ref=e128]:
+      - generic [ref=e129]:
+        - generic [ref=e130]:
+          - generic [ref=e131]:
+            - img [ref=e133]
+            - generic [ref=e137]:
+              - heading "Produits" [level=1] [ref=e138]
+              - paragraph [ref=e139]: Gérez votre catalogue de produits et suivez les stocks
+          - generic [ref=e140]:
+            - button "Importer" [ref=e141] [cursor=pointer]:
+              - img [ref=e143]
+              - generic [ref=e146]: Importer
+            - button "Exporter" [ref=e147] [cursor=pointer]:
+              - img [ref=e149]
+              - generic [ref=e152]: Exporter
+            - button "Nouveau produit" [ref=e153] [cursor=pointer]:
+              - img [ref=e155]
+              - generic [ref=e159]: Nouveau produit
+        - generic [ref=e160]:
+          - generic [ref=e162]:
+            - img [ref=e164]
+            - generic [ref=e174]:
+              - text: "0"
+              - generic [ref=e175]: Total produits
+          - generic [ref=e177]:
+            - img [ref=e179]
+            - generic [ref=e182]:
+              - text: "0"
+              - generic [ref=e183]: Actifs
+          - generic [ref=e185]:
+            - img [ref=e187]
+            - generic [ref=e189]:
+              - text: "0"
+              - generic [ref=e190]: Stock faible
+          - generic [ref=e192]:
+            - img [ref=e194]
+            - generic [ref=e198]:
+              - text: "0"
+              - generic [ref=e199]: Rupture
+        - generic [ref=e201]:
+          - generic [ref=e204]:
+            - generic:
+              - img
+            - searchbox "Rechercher par nom ou référence..." [ref=e205]
+          - generic [ref=e206]:
+            - generic [ref=e207]:
+              - button "Tous" [ref=e208] [cursor=pointer]
+              - button "Actifs" [ref=e209] [cursor=pointer]:
+                - img [ref=e210]
+                - text: Actifs
+              - button "Inactifs" [ref=e213] [cursor=pointer]:
+                - img [ref=e214]
+                - text: Inactifs
+            - button "Stock faible" [ref=e218] [cursor=pointer]:
+              - img [ref=e219]
+              - text: Stock faible
+        - generic [ref=e222]:
+          - img [ref=e224]
+          - heading "Aucun produit" [level=3] [ref=e227]
+          - paragraph [ref=e228]: Commencez par ajouter votre premier produit
+          - button "Ajouter un produit" [ref=e229] [cursor=pointer]:
+            - img [ref=e231]
+            - generic [ref=e235]: Ajouter un produit

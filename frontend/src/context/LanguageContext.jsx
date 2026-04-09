@@ -1,5 +1,5 @@
 // frontend/src/context/LanguageContext.jsx
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const LanguageContext = createContext();
@@ -16,14 +16,7 @@ export const LanguageProvider = ({ children }) => {
   const { i18n } = useTranslation();
   const [currentLang, setCurrentLang] = useState(i18n.language || 'fr');
 
-  useEffect(() => {
-    const savedLang = localStorage.getItem('language');
-    if (savedLang && ['fr', 'en', 'ar'].includes(savedLang)) {
-      changeLanguage(savedLang);
-    }
-  }, []);
-
-  const changeLanguage = (lang) => {
+  const changeLanguage = useCallback((lang) => {
     i18n.changeLanguage(lang);
     setCurrentLang(lang);
     localStorage.setItem('language', lang);
@@ -36,7 +29,14 @@ export const LanguageProvider = ({ children }) => {
       document.body.dir = 'ltr';
       document.body.classList.remove('rtl');
     }
-  };
+  }, [i18n]);
+
+  useEffect(() => {
+    const savedLang = localStorage.getItem('language');
+    if (savedLang && ['fr', 'en', 'ar'].includes(savedLang)) {
+      changeLanguage(savedLang);
+    }
+  }, [changeLanguage]);
 
   const languages = [
     { code: 'fr', name: 'Français', flag: '🇫🇷' },

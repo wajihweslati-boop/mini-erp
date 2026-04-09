@@ -1,0 +1,165 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - img [ref=e7]
+      - generic [ref=e10]: MiniERP
+    - link "A Admin Administrateur" [ref=e11] [cursor=pointer]:
+      - /url: /profile
+      - generic [ref=e12]: A
+      - generic [ref=e13]:
+        - paragraph [ref=e14]: Admin
+        - paragraph [ref=e15]: Administrateur
+    - navigation [ref=e16]:
+      - link "Tableau de bord" [ref=e18] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e20]
+        - generic [ref=e25]: Tableau de bord
+      - link "Mon Entreprise" [ref=e27] [cursor=pointer]:
+        - /url: /mon-entreprise
+        - img [ref=e29]
+        - generic [ref=e33]: Mon Entreprise
+      - generic [ref=e35] [cursor=pointer]:
+        - img [ref=e37]
+        - generic [ref=e39]: Gestion
+        - img [ref=e41]
+      - generic [ref=e44] [cursor=pointer]:
+        - img [ref=e46]
+        - generic [ref=e49]: Facturation
+        - img [ref=e51]
+      - link "Utilisateurs" [ref=e54] [cursor=pointer]:
+        - /url: /users
+        - img [ref=e56]
+        - generic [ref=e59]: Utilisateurs
+      - link "Journal d'audit" [ref=e61] [cursor=pointer]:
+        - /url: /audit
+        - img [ref=e63]
+        - generic [ref=e66]: Journal d'audit
+    - generic [ref=e68] [cursor=pointer]:
+      - img [ref=e70]
+      - generic [ref=e73]: Déconnexion
+  - generic [ref=e74]:
+    - navigation [ref=e75]:
+      - generic [ref=e77]:
+        - generic [ref=e78]: Bienvenue sur Mini ERP
+        - generic [ref=e79]: Admin
+      - generic [ref=e80]:
+        - generic [ref=e81]:
+          - generic [ref=e82]: 8 avril 2026
+          - generic [ref=e83]: 15:42
+        - generic [ref=e86]:
+          - generic:
+            - img
+          - textbox "Rechercher clients, produits, factures..." [ref=e87]
+        - button "▼" [ref=e89] [cursor=pointer]:
+          - generic [ref=e90]: ▼
+        - button "Mode sombre" [ref=e91] [cursor=pointer]:
+          - img [ref=e92]
+        - button "2" [ref=e95] [cursor=pointer]:
+          - img [ref=e96]
+          - generic [ref=e99]: "2"
+        - button "A Admin" [ref=e101] [cursor=pointer]:
+          - generic [ref=e102]: A
+          - generic [ref=e103]: Admin
+          - img [ref=e104]
+    - main [ref=e106]:
+      - generic [ref=e107]:
+        - generic [ref=e108]:
+          - heading "Paramètres" [level=1] [ref=e109]
+          - paragraph [ref=e110]: Gérez vos préférences et configurations avancées
+        - generic [ref=e111]:
+          - generic [ref=e112]:
+            - button "←Retour au tableau de bord" [ref=e113]
+            - button "⚙️ Général" [ref=e114]:
+              - generic [ref=e115]: ⚙️
+              - text: Général
+            - button "📄 Factures" [ref=e116]:
+              - generic [ref=e117]: 📄
+              - text: Factures
+            - button "📦 Produits" [ref=e118]:
+              - generic [ref=e119]: 📦
+              - text: Produits
+            - button "⏰ Gestion du temps" [ref=e120]:
+              - generic [ref=e121]: ⏰
+              - text: Gestion du temps
+          - generic [ref=e123]:
+            - heading "⚙️ Préférences générales" [level=2] [ref=e124]
+            - generic [ref=e125]:
+              - heading "Apparence" [level=3] [ref=e126]
+              - generic [ref=e127]:
+                - generic [ref=e128]:
+                  - text: 🌙
+                  - generic [ref=e129]:
+                    - heading "Mode sombre" [level=4] [ref=e130]
+                    - paragraph [ref=e131]: Activer le mode sombre pour une expérience plus confortable
+                - checkbox [ref=e133]
+              - generic [ref=e134]:
+                - generic [ref=e135]:
+                  - text: 🌍
+                  - generic [ref=e136]:
+                    - heading "Langue" [level=4] [ref=e137]
+                    - paragraph [ref=e138]: Choisissez votre langue préférée
+                - combobox [ref=e139]:
+                  - option "🇫🇷 Français" [selected]
+                  - option "🇬🇧 English"
+                  - option "🇸🇦 العربية"
+              - generic [ref=e140]:
+                - generic [ref=e141]:
+                  - text: 📋
+                  - generic [ref=e142]:
+                    - heading "Vue compacte" [level=4] [ref=e143]
+                    - paragraph [ref=e144]: Afficher plus d'informations par écran
+                - checkbox [ref=e146]
+            - generic [ref=e147]:
+              - heading "Affichage" [level=3] [ref=e148]
+              - generic [ref=e149]:
+                - generic [ref=e150]:
+                  - text: 📅
+                  - generic [ref=e151]:
+                    - heading "Vue par défaut du tableau de bord" [level=4] [ref=e152]
+                    - paragraph [ref=e153]: Période affichée par défaut
+                - combobox [ref=e154]:
+                  - option "Semaine"
+                  - option "Mois" [selected]
+                  - option "Année"
+              - generic [ref=e155]:
+                - generic [ref=e156]:
+                  - text: 📅
+                  - generic [ref=e157]:
+                    - heading "Format de date" [level=4] [ref=e158]
+                    - paragraph [ref=e159]: Choisissez le format d'affichage des dates
+                - combobox [ref=e160]:
+                  - option "DD/MM/YYYY (31/12/2024)" [selected]
+                  - option "MM/DD/YYYY (12/31/2024)"
+                  - option "YYYY-MM-DD (2024-12-31)"
+              - generic [ref=e161]:
+                - generic [ref=e162]:
+                  - text: 💰
+                  - generic [ref=e163]:
+                    - heading "Devise" [level=4] [ref=e164]
+                    - paragraph [ref=e165]: Devise utilisée pour les montants
+                - combobox [ref=e166]:
+                  - option "Euro (€)" [selected]
+                  - option "Dollar ($)"
+                  - option "Livre (£)"
+                  - option "Dinar (DT)"
+              - generic [ref=e167]:
+                - generic [ref=e168]:
+                  - text: 🔢
+                  - generic [ref=e169]:
+                    - heading "Format des nombres" [level=4] [ref=e170]
+                    - paragraph [ref=e171]: Séparateur des milliers
+                - combobox [ref=e172]:
+                  - option "1 000 000 (espace)" [selected]
+                  - option "1,000,000 (virgule)"
+                  - option "1.000.000 (point)"
+                  - option "1000000 (aucun)"
+            - generic [ref=e173]:
+              - heading "Productivité" [level=3] [ref=e174]
+              - generic [ref=e175]:
+                - generic [ref=e176]:
+                  - text: 💾
+                  - generic [ref=e177]:
+                    - heading "Sauvegarde automatique" [level=4] [ref=e178]
+                    - paragraph [ref=e179]: Sauvegarder automatiquement les données en cours d'édition
+                - checkbox [checked] [ref=e181]
+        - button "Réinitialiser tous les paramètres" [ref=e183] [cursor=pointer]

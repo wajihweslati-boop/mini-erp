@@ -16,17 +16,18 @@ const JWT_SECRET = process.env.JWT_SECRET || 'votre_secret_jwt';
 exports.register = async (req, res) => {
   try {
     const { name, email, password, phone } = req.body;
-    
-    console.log('📝 Tentative d\'inscription:', email);
+    const normalizedEmail = String(email || '').trim().toLowerCase();
 
-    if (!name || !email || !password) {
+    console.log('📝 Tentative d\'inscription:', normalizedEmail);
+
+    if (!name || !normalizedEmail || !password) {
       return res.status(400).json({ 
         success: false, 
         message: 'Tous les champs sont requis' 
       });
     }
 
-    const existingUser = await User.findByEmail(email);
+    const existingUser = await User.findByEmail(normalizedEmail);
     if (existingUser) {
       return res.status(400).json({ 
         success: false, 
@@ -37,7 +38,7 @@ exports.register = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await User.create({
       name,
-      email,
+      email: normalizedEmail,
       phone: phone || null,
       password: hashedPassword,
       role: 'commercial',
@@ -77,20 +78,21 @@ exports.register = async (req, res) => {
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
-    
-    console.log('🔑 Tentative de connexion:', email);
+    const normalizedEmail = String(email || '').trim().toLowerCase();
 
-    if (!email || !password) {
+    console.log('🔑 Tentative de connexion:', normalizedEmail);
+
+    if (!normalizedEmail || !password) {
       return res.status(400).json({ 
         success: false, 
         message: 'Email et mot de passe requis' 
       });
     }
 
-    const user = await User.findByEmail(email);
+    const user = await User.findByEmail(normalizedEmail);
     
     if (!user) {
-      console.log('❌ Utilisateur non trouvé:', email);
+      console.log('❌ Utilisateur non trouvé:', normalizedEmail);
       return res.status(401).json({ 
         success: false, 
         message: 'Email ou mot de passe incorrect' 
@@ -99,7 +101,7 @@ exports.login = async (req, res) => {
 
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) {
-      console.log('❌ Mot de passe incorrect pour:', email);
+      console.log('❌ Mot de passe incorrect pour:', normalizedEmail);
       return res.status(401).json({ 
         success: false, 
         message: 'Email ou mot de passe incorrect' 
@@ -126,7 +128,7 @@ exports.login = async (req, res) => {
       { expiresIn: '30d' }
     );
 
-    console.log('✅ Connexion réussie pour:', email);
+    console.log('✅ Connexion réussie pour:', normalizedEmail);
 
     res.json({
       success: true,

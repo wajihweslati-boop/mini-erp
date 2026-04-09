@@ -9,5 +9,14 @@ export const auditService = {
   getStats: async () => {
     const response = await api.get('/audit/stats');
     return response.data;
+  },
+  createLog: async (action, entity, entityId = null, details = {}) => {
+    const response = await api.post('/audit/logs', {
+      action,
+      entity,
+      entityId,
+      details
+    });
+    return response.data;
   }
 };

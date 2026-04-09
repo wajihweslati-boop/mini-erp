@@ -196,6 +196,8 @@ CREATE TABLE IF NOT EXISTS stock_movements (
   FOREIGN KEY (userId) REFERENCES users(id) ON DELETE SET NULL
 );
 
+
+
 -- ============================================
 -- TABLE: audit_logs
 -- ============================================
@@ -215,6 +217,19 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   INDEX idx_created_at (created_at)
 );
 
+
+
+ CREATE TABLE notifications (
+   id INT PRIMARY KEY AUTO_INCREMENT,
+   user_id INT NOT NULL,
+   type VARCHAR(50) NOT NULL,
+   title VARCHAR(255) NOT NULL,
+   message TEXT NOT NULL,
+   metadata JSON,
+   is_read BOOLEAN DEFAULT FALSE,
+   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+ );
 -- ============================================
 -- INSERTIONS DE DONNÉES DE BASE
 -- ============================================
@@ -228,8 +243,7 @@ INSERT INTO companies (name, email, phone, ville, pays) VALUES
 ('Mini ERP Company', 'contact@minierp.com', '+216 12 345 678', 'Tunis', 'Tunisie');
 
 -- 3. Client test
-INSERT INTO clients (nom, prenom, email, telephone, rue, ville, codePostal, pays, companyId) VALUES 
-('Weslati', 'Wajih', 'wajihweslati175@gmail.com', '+216 98 765 432', '123 Avenue Habib Bourguiba', 'Tunis', '1000', 'Tunisie', 1);
+
 
 -- 4. Produits
 INSERT INTO products (nom, description, prix, tva, stock, reference, companyId) VALUES 
@@ -316,3 +330,47 @@ CREATE TABLE IF NOT EXISTS password_reset_otp (
   INDEX idx_identifier (identifier),
   INDEX idx_otp (otp_code)
 );
+
+-- ============================================
+-- TABLE: subscriptions (Recurring Billing)
+-- ============================================
+CREATE TABLE IF NOT EXISTS subscriptions (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  client_id INT NOT NULL,
+  product_id INT,
+  name VARCHAR(255) NOT NULL,
+  description TEXT,
+  amount DECIMAL(10,2) NOT NULL,
+  frequency ENUM('weekly', 'monthly', 'quarterly', 'yearly') DEFAULT 'monthly',
+  start_date DATE NOT NULL,
+  end_date DATE,
+  next_billing_date DATE NOT NULL,
+  last_billing_date DATE,
+  status ENUM('active', 'paused', 'cancelled', 'expired') DEFAULT 'active',
+  companyId INT NOT NULL,
+  created_by INT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
+  FOREIGN KEY (companyId) REFERENCES companies(id) ON DELETE CASCADE,
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_company_status (companyId, status),
+  INDEX idx_next_billing (next_billing_date)
+);
+
+-- ============================================
+-- TABLE: subscription_invoices
+-- ============================================
+CREATE TABLE IF NOT EXISTS subscription_invoices (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  subscription_id INT NOT NULL,
+  invoice_id INT,
+  billing_date DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (subscription_id) REFERENCES subscriptions(id) ON DELETE CASCADE,
+  FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE SET NULL,
+  INDEX idx_subscription (subscription_id)
+);
+
+DELETE FROM clients WHERE email = 'wajihweslati@gmail.com';

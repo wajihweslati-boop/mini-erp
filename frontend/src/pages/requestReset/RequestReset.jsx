@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, Phone, User, Key, ArrowLeft, Send, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
-import Message from '../../components/common/Message';
 import Spinner from '../../components/common/Spinner';
 import LanguageSwitcher from '../../components/common/LanguageSwitcher';
 import { authService } from '../../services/authService';

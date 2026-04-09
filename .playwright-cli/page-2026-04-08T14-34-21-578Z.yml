@@ -1,0 +1,7 @@
+- iframe [ref=e1]:
+  - generic [ref=f33e2]:
+    - generic [ref=f33e3]: "Uncaught runtime errors:"
+    - button "Dismiss" [ref=f33e4] [cursor=pointer]: ×
+    - generic [ref=f33e6]:
+      - generic [ref=f33e7]: ERROR
+      - generic [ref=f33e8]: "Cannot read properties of undefined (reading 'filter') TypeError: Cannot read properties of undefined (reading 'filter') at Clients (http://localhost:3000/static/js/bundle.js:5337:36) at Object.react_stack_bottom_frame (http://localhost:3000/static/js/bundle.js:62850:18) at renderWithHooks (http://localhost:3000/static/js/bundle.js:53723:20) at updateFunctionComponent (http://localhost:3000/static/js/bundle.js:55112:17) at beginWork (http://localhost:3000/static/js/bundle.js:55681:16) at runWithFiberInDEV (http://localhost:3000/static/js/bundle.js:50199:68) at performUnitOfWork (http://localhost:3000/static/js/bundle.js:58108:93) at workLoopSync (http://localhost:3000/static/js/bundle.js:58003:38) at renderRootSync (http://localhost:3000/static/js/bundle.js:57988:7) at performWorkOnRoot (http://localhost:3000/static/js/bundle.js:57661:33)"

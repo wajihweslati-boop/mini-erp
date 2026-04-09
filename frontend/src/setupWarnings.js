@@ -6,8 +6,9 @@
  */
 
 export const setupWarnings = () => {
-  if (process.env.NODE_ENV === 'development') {
-    const stripeKey = process.env.REACT_APP_STRIPE_PUBLIC_KEY;
+  if (import.meta.env.DEV) {
+    const stripeKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY || import.meta.env.REACT_APP_STRIPE_PUBLIC_KEY;
+    const apiUrl = import.meta.env.VITE_API_URL || import.meta.env.REACT_APP_API_URL;
     
     if (!stripeKey || stripeKey === 'pk_test_placeholder' || stripeKey === 'pk_test_51...') {
       console.warn(
@@ -16,8 +17,8 @@ export const setupWarnings = () => {
         '1. Créez un compte sur https://stripe.com\n' +
         '2. Copiez votre clé "Publishable key"\n' +
         '3. Mettez-la dans frontend/.env:\n' +
-        '   REACT_APP_STRIPE_PUBLIC_KEY=pk_test_votre_clé\n' +
-        '4. Redémarrez l\'app (npm start)\n' +
+        '   VITE_STRIPE_PUBLIC_KEY=pk_test_votre_clé\n' +
+        '4. Redémarrez l\'app (npm run dev)\n' +
         'Pour plus d\'aide: voir STRIPE_SETUP_GUIDE.md',
         'color: #f39c12; font-weight: bold; font-size: 14px;',
         'color: inherit; font-size: 12px;'
@@ -45,7 +46,7 @@ export const setupWarnings = () => {
 
     // Afficher l'URL de l'API
     console.log(
-      '%cℹ️  API URL: %c' + process.env.REACT_APP_API_URL,
+      '%cℹ️  API URL: %c' + apiUrl,
       'font-weight: bold;',
       'font-family: monospace;'
     );

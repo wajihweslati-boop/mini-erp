@@ -1,5 +1,5 @@
 // frontend/src/pages/companySelect/CompanySelect.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Message from '../../components/common/Message';
@@ -30,48 +30,12 @@ const CompanySelect = () => {
   });
   const [errors, setErrors] = useState({});
 
-  useEffect(() => {
-    loadUserCompanies();
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-      setDarkMode(true);
-      document.body.classList.add('dark-theme');
-    }
+  const showMessage = useCallback((type, text) => {
+    setMessage({ type, text });
+    setTimeout(() => setMessage({ type: '', text: '' }), 3000);
   }, []);
 
-  const loadUserCompanies = async () => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem('token');
-      
-      // Vérifier que le token existe
-      if (!token) {
-        console.error('Token manquant');
-        navigate('/login');
-        return;
-      }
-      
-      const response = await axios.get(`${API_URL}/users/companies`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      
-      const companiesData = response.data.data || [];
-      setCompanies(companiesData);
-      
-      await loadStatsForCompanies(companiesData);
-      
-    } catch (error) {
-      console.error('Erreur chargement entreprises:', error);
-      if (error.response?.status === 401) {
-        navigate('/login');
-      }
-      showMessage('error', t('error_loading', 'Erreur de chargement des entreprises'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const loadStatsForCompanies = async (companiesData) => {
+  const loadStatsForCompanies = useCallback(async (companiesData) => {
     const stats = {};
     for (const company of companiesData) {
       try {
@@ -103,12 +67,48 @@ const CompanySelect = () => {
       }
     }
     setCompanyStats(stats);
-  };
+  }, []);
 
-  const showMessage = (type, text) => {
-    setMessage({ type, text });
-    setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-  };
+  const loadUserCompanies = useCallback(async () => {
+    try {
+      setLoading(true);
+      const token = localStorage.getItem('token');
+      
+      // Vérifier que le token existe
+      if (!token) {
+        console.error('Token manquant');
+        navigate('/login');
+        return;
+      }
+      
+      const response = await axios.get(`${API_URL}/users/companies`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      const companiesData = response.data.data || [];
+      setCompanies(companiesData);
+      
+      await loadStatsForCompanies(companiesData);
+      
+    } catch (error) {
+      console.error('Erreur chargement entreprises:', error);
+      if (error.response?.status === 401) {
+        navigate('/login');
+      }
+      showMessage('error', t('error_loading', 'Erreur de chargement des entreprises'));
+    } finally {
+      setLoading(false);
+    }
+  }, [loadStatsForCompanies, navigate, showMessage, t]);
+
+  useEffect(() => {
+    loadUserCompanies();
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      setDarkMode(true);
+      document.body.classList.add('dark-theme');
+    }
+  }, [loadUserCompanies]);
 
   const handleSelectCompany = (companyId) => {
     localStorage.setItem('currentCompany', companyId);

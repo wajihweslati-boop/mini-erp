@@ -13,8 +13,8 @@ import {
 } from 'lucide-react';
 import { searchService } from '../../services/searchService';
 import SearchResultItem from '../../components/common/SearchResultItem';
-
-
+import './SearchPage.css';
+ 
 const normalizeResult = (item, type) => {
   if (type === 'client') {
     const title = [item.prenom, item.nom].filter(Boolean).join(' ').trim() || item.societe || 'Client';
@@ -131,7 +131,7 @@ const SearchPage = () => {
   };
 
   return (
-    <div className="search-page">
+    <div className="search-page search-page-shell">
       <div className="search-page__hero">
         <button type="button" className="search-page__back" onClick={() => navigate(-1)}>
           <ChevronLeft size={18} />

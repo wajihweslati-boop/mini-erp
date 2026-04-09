@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { 
   FileText, User, Package, Plus, Trash2, Save, Send, 
   Calculator, Calendar, Building2, Mail, Phone, MapPin,
-  Percent, AlertCircle, Check, ChevronDown, UserPlus
+  Percent, AlertCircle, Check, Users, ShoppingBag, X
 } from 'lucide-react';
 import { quoteService } from '../../services/quoteService';
 import { clientService } from '../../services/clientService';
@@ -11,7 +11,8 @@ import { productService } from '../../services/productService';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
-import Input, { Textarea, Select, SearchInput } from '../../components/ui/Input';
+import Input, { Textarea } from '../../components/ui/Input';
+import Modal from '../../components/ui/Modal';
 import Message from '../../components/common/Message';
 import Spinner from '../../components/common/Spinner';
 import './QuoteCreate.css';
@@ -28,13 +29,17 @@ const QuoteCreate = () => {
   const [message, setMessage] = useState({ type: '', text: '' });
   const [isSubmitted, setIsSubmitted] = useState(false);
   
-  // Client search state
-  const [clientSearch, setClientSearch] = useState('');
-  const [clientDropdownOpen, setClientDropdownOpen] = useState(false);
+  // Client selection state
   const [selectedClient, setSelectedClient] = useState(null);
-  const clientSearchRef = useRef(null);
+  const [clientModalOpen, setClientModalOpen] = useState(false);
+  const [clientSearchTerm, setClientSearchTerm] = useState('');
   
-  const [items, setItems] = useState([{ product_id: '', description: '', quantity: 1, price: 0, tva: 20 }]);
+  // Product selection state
+  const [productModalOpen, setProductModalOpen] = useState(false);
+  const [productSearchTerm, setProductSearchTerm] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  
+  const [items, setItems] = useState([]);
   const [formData, setFormData] = useState({
     client_id: '',
     valid_until: '',
@@ -42,22 +47,12 @@ const QuoteCreate = () => {
     discount: 0
   });
 
-  useEffect(() => {
-    loadData();
+  const showMessage = useCallback((type, text) => {
+    setMessage({ type, text });
+    setTimeout(() => setMessage({ type: '', text: '' }), 4000);
   }, []);
 
-  // Close dropdowns on outside click
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (clientSearchRef.current && !clientSearchRef.current.contains(e.target)) {
-        setClientDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const [clientsRes, productsRes] = await Promise.all([
@@ -67,7 +62,6 @@ const QuoteCreate = () => {
       setClients(clientsRes?.data || []);
       setProducts(productsRes?.data || []);
       
-      // Load quote data if editing
       if (isEditMode) {
         const quoteRes = await quoteService.getById(id);
         const quote = quoteRes.data;
@@ -79,6 +73,7 @@ const QuoteCreate = () => {
         });
         if (quote.items?.length > 0) {
           setItems(quote.items.map(item => ({
+            id: item.id || Date.now() + Math.random(),
             product_id: item.product_id || '',
             description: item.description,
             quantity: item.quantity,
@@ -89,62 +84,93 @@ const QuoteCreate = () => {
         const client = clientsRes.data.find(c => c.id === quote.client_id);
         if (client) {
           setSelectedClient(client);
-          setClientSearch(`${client.nom} ${client.prenom || ''}`);
         }
       }
     } catch (error) {
+      console.error('Erreur chargement:', error);
       showMessage('error', 'Erreur de chargement des données');
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, isEditMode, showMessage]);
 
-  const showMessage = (type, text) => {
-    setMessage({ type, text });
-    setTimeout(() => setMessage({ type: '', text: '' }), 4000);
-  };
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
-  // Filtered clients based on search
+  // Filtered clients for modal
   const filteredClients = useMemo(() => {
-    if (!clientSearch) return clients;
-    const search = clientSearch.toLowerCase();
+    if (!clientSearchTerm.trim()) return clients;
+    const search = clientSearchTerm.toLowerCase();
     return clients.filter(client => 
       client.nom?.toLowerCase().includes(search) ||
       client.prenom?.toLowerCase().includes(search) ||
       client.societe?.toLowerCase().includes(search) ||
       client.email?.toLowerCase().includes(search)
     );
-  }, [clients, clientSearch]);
+  }, [clients, clientSearchTerm]);
 
-  // Handle client selection
+  // Filtered products for modal
+  const filteredProducts = useMemo(() => {
+    if (!productSearchTerm.trim()) return products;
+    const search = productSearchTerm.toLowerCase();
+    return products.filter(product => 
+      product.nom?.toLowerCase().includes(search) ||
+      product.reference?.toLowerCase().includes(search)
+    );
+  }, [products, productSearchTerm]);
+
+  // Handle client selection from modal
   const handleClientSelect = (client) => {
     setSelectedClient(client);
-    setFormData({ ...formData, client_id: client.id });
-    setClientSearch(`${client.nom} ${client.prenom || ''}`);
-    setClientDropdownOpen(false);
+    setFormData(prev => ({ ...prev, client_id: client.id }));
+    setClientModalOpen(false);
+    setClientSearchTerm('');
   };
 
   // Clear client selection
   const clearClientSelection = () => {
     setSelectedClient(null);
-    setFormData({ ...formData, client_id: '' });
-    setClientSearch('');
+    setFormData(prev => ({ ...prev, client_id: '' }));
   };
 
-  const handleFormChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+  // Handle product selection from modal
+  const handleProductSelect = (product) => {
+    setSelectedProduct(product);
   };
 
-  const addItem = () => {
-    setItems([...items, { product_id: '', description: '', quantity: 1, price: 0, tva: 20 }]);
+  // Add product to items
+  const addProductToQuote = () => {
+    if (!selectedProduct) return;
+    
+    setItems([...items, {
+      id: Date.now() + Math.random(),
+      product_id: selectedProduct.id,
+      description: selectedProduct.nom,
+      quantity: 1,
+      price: selectedProduct.prix,
+      tva: selectedProduct.tva || 20
+    }]);
+    
+    setProductModalOpen(false);
+    setSelectedProduct(null);
+    setProductSearchTerm('');
+  };
+
+  // Add custom item (without product selection)
+  const addCustomItem = () => {
+    setItems([...items, {
+      id: Date.now() + Math.random(),
+      product_id: null,
+      description: '',
+      quantity: 1,
+      price: 0,
+      tva: 20
+    }]);
   };
 
   const removeItem = (index) => {
-    if (items.length === 1) {
-      showMessage('warning', 'Vous devez avoir au moins un article');
-      return;
-    }
+    if (items.length === 0) return;
     const newItems = items.filter((_, i) => i !== index);
     setItems(newItems);
   };
@@ -152,17 +178,12 @@ const QuoteCreate = () => {
   const handleItemChange = (index, field, value) => {
     const newItems = [...items];
     newItems[index][field] = value;
-    
-    if (field === 'product_id' && value) {
-      const product = products.find(p => p.id === parseInt(value));
-      if (product) {
-        newItems[index].description = product.nom || product.name || '';
-        newItems[index].price = product.prix ?? product.price ?? 0;
-        newItems[index].tva = product.tva || 20;
-      }
-    }
-    
     setItems(newItems);
+  };
+
+  const handleFormChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   // Calculations
@@ -199,31 +220,16 @@ const QuoteCreate = () => {
     }).format(amount);
   };
 
-  const calculateTotals = () => {
-    let subtotal = 0;
-    let totalTva = 0;
-    items.forEach(item => {
-      if (item.quantity && item.price) {
-        const itemTotal = parseFloat(item.quantity) * parseFloat(item.price);
-        subtotal += itemTotal;
-        totalTva += itemTotal * (parseFloat(item.tva) || 20) / 100;
-      }
-    });
-    const discount = (subtotal * parseFloat(formData.discount || 0)) / 100;
-    return { subtotal, totalTva, discount, total: subtotal + totalTva - discount };
-  };
-
   const handleSubmit = async (e, asDraft = false) => {
     e?.preventDefault();
     setIsSubmitted(true);
     
-    // Validation
     if (!formData.client_id) {
       showMessage('error', 'Veuillez sélectionner un client');
       return;
     }
     
-    if (items.length === 0 || !items[0].description) {
+    if (items.length === 0) {
       showMessage('error', 'Ajoutez au moins un article');
       return;
     }
@@ -231,18 +237,6 @@ const QuoteCreate = () => {
     const invalidItems = items.filter(item => !item.description);
     if (invalidItems.length > 0) {
       showMessage('error', 'Tous les articles doivent avoir une description');
-      return;
-    }
-
-    const invalidQty = items.filter(item => item.quantity <= 0);
-    if (invalidQty.length > 0) {
-      showMessage('error', 'Les quantités doivent être supérieures à 0');
-      return;
-    }
-
-    const invalidPrice = items.filter(item => item.price <= 0);
-    if (invalidPrice.length > 0) {
-      showMessage('error', 'Les prix doivent être supérieurs à 0');
       return;
     }
 
@@ -283,64 +277,55 @@ const QuoteCreate = () => {
     }
   };
 
-  const totals = calculateTotals();
-  const clientError = isSubmitted && !formData.client_id ? 'Sélectionnez un client' : '';
-
   if (loading) {
     return (
-      <div className="quote-create-loading">
-        <Spinner size="large" />
-        <p>Chargement des données...</p>
+      <div className="quote-create-page quote-create-page--loading">
+        <div className="quote-create-loading">
+          <Spinner size="large" />
+          <p>Chargement des données...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="quote-create">
+    <div className="quote-create-page">
       {/* Page Header */}
       <header className="quote-create__header">
-          <div className="quote-create__header-left">
-            <div className="quote-create__icon">
-              <FileText size={28} strokeWidth={1.5} />
-            </div>
-            <div className="quote-create__title-block">
-              <h1 className="quote-create__title">
-                {isEditMode ? 'Modifier le devis' : 'Nouveau Devis'}
-              </h1>
-              <div className="quote-create__subtitle-row">
-                <p className="quote-create__subtitle">
-                  {isEditMode ? 'Modifiez les informations du devis' : 'Créez un nouveau devis professionnel'}
-                </p>
-                <Badge variant={isEditMode ? 'primary' : 'gold'} size="sm" dot>
-                  {isEditMode ? 'Édition' : 'Création'}
-                </Badge>
-              </div>
+        <div className="quote-create__header-left">
+          <div className="quote-create__icon">
+            <FileText size={28} strokeWidth={1.5} />
+          </div>
+          <div className="quote-create__title-block">
+            <h1 className="quote-create__title">
+              {isEditMode ? 'Modifier le devis' : 'Nouveau Devis'}
+            </h1>
+            <div className="quote-create__subtitle-row">
+              <p className="quote-create__subtitle">
+                {isEditMode ? 'Modifiez les informations du devis' : 'Créez un nouveau devis professionnel'}
+              </p>
+              <Badge variant={isEditMode ? 'primary' : 'gold'} size="sm" dot>
+                {isEditMode ? 'Édition' : 'Création'}
+              </Badge>
             </div>
           </div>
+        </div>
         <div className="quote-create__header-actions">
-          <Button 
-            variant="secondary" 
-            onClick={() => navigate('/quotes')}
-          >
+          <Button variant="secondary" onClick={() => navigate('/quotes')}>
             Annuler
           </Button>
         </div>
       </header>
 
-      {/* Messages */}
       {message.text && (
-        <Message
-          type={message.type}
-          message={message.text}
-          onClose={() => setMessage({ type: '', text: '' })}
-        />
+        <Message type={message.type} message={message.text} onClose={() => setMessage({ type: '', text: '' })} />
       )}
 
-      <form onSubmit={handleSubmit} className="quote-create__form" data-submitted={isSubmitted}>
+      <form onSubmit={handleSubmit} className="quote-create__form">
         <div className="quote-create__layout">
           {/* Main Content */}
           <div className="quote-create__main">
-            {/* Client Selection Section */}
+            {/* Client Selection Section - Button style */}
             <Card className="quote-create__card">
               <div className="quote-create__card-header">
                 <User size={20} />
@@ -349,88 +334,23 @@ const QuoteCreate = () => {
               </div>
               
               <div className="quote-create__client-section">
-                <div className="quote-create__client-search" ref={clientSearchRef}>
-                  <div className={`quote-create__search-field ${clientSearch ? 'has-value' : ''}`}>
-                    <SearchInput
-                      value={clientSearch}
-                      placeholder="Rechercher un client par nom, société ou email..."
-                      onChange={(e) => {
-                        setClientSearch(e.target.value);
-                        setClientDropdownOpen(true);
-                        if (!e.target.value) clearClientSelection();
-                      }}
-                      onFocus={() => setClientDropdownOpen(true)}
-                      onClear={() => {
-                        clearClientSelection();
-                        setClientDropdownOpen(true);
-                      }}
-                      error={clientError}
-                      fullWidth
-                      className="quote-create__search-input"
-                    />
-                    <ChevronDown 
-                      size={18} 
-                      className={`quote-create__dropdown-arrow ${clientDropdownOpen ? 'open' : ''}`} 
-                    />
-                  </div>
-                  
-                  {clientDropdownOpen && (
-                    <div className="quote-create__client-dropdown">
-                      <div className="quote-create__dropdown-header">
-                        <span>{filteredClients.length} client(s) trouvé(s)</span>
-                        <button 
-                          type="button" 
-                          className="quote-create__new-client-btn"
-                          onClick={() => navigate('/clients/new')}
-                        >
-                          <UserPlus size={14} />
-                          Nouveau client
-                        </button>
-                      </div>
-                      <div className="quote-create__client-list">
-                        {filteredClients.length > 0 ? (
-                          filteredClients.map(client => (
-                            <div
-                              key={client.id}
-                              className={`quote-create__client-option ${selectedClient?.id === client.id ? 'selected' : ''}`}
-                              onClick={() => handleClientSelect(client)}
-                            >
-                              <div className="quote-create__client-avatar">
-                                {client.nom?.charAt(0).toUpperCase()}
-                              </div>
-                              <div className="quote-create__client-info">
-                                <span className="quote-create__client-name">
-                                  {client.nom} {client.prenom}
-                                </span>
-                                <span className="quote-create__client-detail">
-                                  {client.societe || client.email}
-                                </span>
-                              </div>
-                              {selectedClient?.id === client.id && (
-                                <Check size={16} className="quote-create__client-check" />
-                              )}
-                            </div>
-                          ))
-                        ) : (
-                          <div className="quote-create__no-clients">
-                            <AlertCircle size={20} />
-                            <span>Aucun client trouvé</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Selected Client Card */}
-                {selectedClient && (
+                {!selectedClient ? (
+                  <button
+                    type="button"
+                    className="quote-create__select-btn quote-create__select-client-btn"
+                    onClick={() => setClientModalOpen(true)}
+                  >
+                    <Users size={20} />
+                    <span>Sélectionner un client</span>
+                  </button>
+                ) : (
                   <div className="quote-create__selected-client">
                     <div className="quote-create__selected-client-header">
                       <div className="quote-create__selected-client-avatar">
                         {selectedClient.nom?.charAt(0).toUpperCase()}
                       </div>
-                      <div>
-                        <h3>{selectedClient.nom} {selectedClient.prenom}</h3>
+                      <div className="quote-create__selected-client-info">
+                        <h3>{selectedClient.nom} {selectedClient.prenom || ''}</h3>
                         {selectedClient.societe && (
                           <span className="quote-create__company">
                             <Building2 size={14} />
@@ -438,6 +358,14 @@ const QuoteCreate = () => {
                           </span>
                         )}
                       </div>
+                      <button
+                        type="button"
+                        className="quote-create__change-btn"
+                        onClick={clearClientSelection}
+                        title="Changer de client"
+                      >
+                        <X size={16} />
+                      </button>
                     </div>
                     <div className="quote-create__selected-client-details">
                       {selectedClient.email && (
@@ -480,7 +408,6 @@ const QuoteCreate = () => {
                   onChange={handleFormChange}
                   leftIcon={Calendar}
                   fullWidth
-                  className="quote-create__field"
                 />
 
                 <Input
@@ -495,7 +422,6 @@ const QuoteCreate = () => {
                   placeholder="0"
                   leftIcon={Percent}
                   fullWidth
-                  className="quote-create__field quote-create__field--number"
                 />
               </div>
 
@@ -507,11 +433,10 @@ const QuoteCreate = () => {
                 rows={3}
                 label="Notes / Conditions"
                 fullWidth
-                className="quote-create__field"
               />
             </Card>
 
-            {/* Line Items */}
+            {/* Line Items - Button style */}
             <Card className="quote-create__card">
               <div className="quote-create__card-header quote-create__card-header--split">
                 <div className="quote-create__card-title">
@@ -519,119 +444,141 @@ const QuoteCreate = () => {
                   <h2>Articles & Services</h2>
                   <span className="quote-create__required">*</span>
                 </div>
-                <Button
-                  type="button"
-                  variant="gold"
-                  size="sm"
-                  leftIcon={<Plus />}
-                  onClick={addItem}
-                  className="quote-create__add-item-btn"
-                >
-                  Ajouter
-                </Button>
+                <div className="quote-create__item-buttons">
+                  <Button 
+                    type="button"
+                    variant="secondary" 
+                    size="sm"
+                    leftIcon={<Plus size={16} />}
+                    onClick={addCustomItem}
+                  >
+                    Article libre
+                  </Button>
+                  <Button 
+                    type="button"
+                    variant="gold" 
+                    size="sm"
+                    leftIcon={<ShoppingBag size={16} />}
+                    onClick={() => {
+                      setSelectedProduct(null);
+                      setProductSearchTerm('');
+                      setProductModalOpen(true);
+                    }}
+                  >
+                    Sélectionner un produit
+                  </Button>
+                </div>
               </div>
-              
+
               <div className="quote-create__items-wrapper">
                 <div className="quote-create__items-table-container">
                   <table className="quote-create__items-table">
                     <thead>
                       <tr>
-                        <th style={{ width: '20%' }}>Produit</th>
-                        <th style={{ width: '30%' }}>Description</th>
+                        <th style={{ width: '35%' }}>Description</th>
                         <th style={{ width: '12%' }}>Qté</th>
-                        <th style={{ width: '15%' }}>Prix Unit.</th>
+                        <th style={{ width: '15%' }}>Prix HT</th>
                         <th style={{ width: '10%' }}>TVA %</th>
-                        <th style={{ width: '13%' }}>Total HT</th>
+                        <th style={{ width: '15%' }}>Total HT</th>
                         <th style={{ width: '60px' }}></th>
                       </tr>
                     </thead>
                     <tbody>
-                      {items.map((item, index) => (
-                        <tr key={index} className="quote-create__item-row">
-                          <td>
-                            <Select
-                              value={item.product_id}
-                              onChange={(e) => handleItemChange(index, 'product_id', e.target.value)}
-                              size="sm"
-                              fullWidth
-                              className="quote-create__table-input"
-                            >
-                              <option value="">Manuel</option>
-                              {products.map(p => (
-                                <option key={p.id} value={p.id}>{p.name}</option>
-                              ))}
-                            </Select>
-                          </td>
-                          <td>
-                            <Input
-                              type="text"
-                              value={item.description}
-                              onChange={(e) => handleItemChange(index, 'description', e.target.value)}
-                              placeholder="Description de l'article..."
-                              required
-                              size="sm"
-                              fullWidth
-                              className="quote-create__table-input"
-                            />
-                          </td>
-                          <td>
-                            <Input
-                              type="number"
-                              value={item.quantity}
-                              onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
-                              min="1"
-                              step="1"
-                              required
-                              size="sm"
-                              fullWidth
-                              className="quote-create__table-input quote-create__table-input--number"
-                            />
-                          </td>
-                          <td>
-                            <Input
-                              type="number"
-                              value={item.price}
-                              onChange={(e) => handleItemChange(index, 'price', e.target.value)}
-                              min="0"
-                              step="0.01"
-                              placeholder="0.00"
-                              required
-                              size="sm"
-                              fullWidth
-                              className="quote-create__table-input quote-create__table-input--number"
-                            />
-                          </td>
-                          <td>
-                            <Input
-                              type="number"
-                              value={item.tva}
-                              onChange={(e) => handleItemChange(index, 'tva', e.target.value)}
-                              min="0"
-                              max="100"
-                              step="0.01"
-                              required
-                              size="sm"
-                              fullWidth
-                              className="quote-create__table-input quote-create__table-input--number"
-                            />
-                          </td>
-                          <td className="quote-create__item-total">
-                            <span className="quote-create__amount">
-                              {formatCurrency((item.quantity || 0) * (item.price || 0))}
-                            </span>
-                          </td>
-                          <td>
-                            <button
-                              type="button"
-                              onClick={() => removeItem(index)}
-                              className="quote-create__remove-btn"
-                              title="Supprimer"
-                            >
-                              <Trash2 size={16} />
-                            </button>
+                      {items.length === 0 ? (
+                        <tr>
+                          <td colSpan="6" className="quote-create__empty-items">
+                            <Package size={32} />
+                            <span>Aucun article ajouté</span>
+                            <div className="quote-create__empty-actions">
+                              <Button 
+                                type="button"
+                                variant="secondary" 
+                                size="sm"
+                                leftIcon={<Plus />}
+                                onClick={addCustomItem}
+                              >
+                                Ajouter un article libre
+                              </Button>
+                              <Button 
+                                type="button"
+                                variant="gold" 
+                                size="sm"
+                                leftIcon={<ShoppingBag />}
+                                onClick={() => setProductModalOpen(true)}
+                              >
+                                Sélectionner un produit
+                              </Button>
+                            </div>
                           </td>
                         </tr>
-                      ))}
+                      ) : (
+                        items.map((item, index) => (
+                          <tr key={item.id}>
+                            <td>
+                              <input
+                                type="text"
+                                value={item.description}
+                                onChange={(e) => handleItemChange(index, 'description', e.target.value)}
+                                placeholder="Description de l'article..."
+                                className="quote-create__table-input"
+                                required
+                              />
+                            </td>
+                            <td>
+                              <input
+                                type="number"
+                                value={item.quantity}
+                                onChange={(e) => handleItemChange(index, 'quantity', parseFloat(e.target.value) || 0)}
+                                min="1"
+                                step="1"
+                                className="quote-create__table-input quote-create__table-input--number"
+                              />
+                            </td>
+                            <td>
+                              <div className="quote-create__price-input">
+                                <input
+                                  type="number"
+                                  value={item.price}
+                                  onChange={(e) => handleItemChange(index, 'price', parseFloat(e.target.value) || 0)}
+                                  min="0"
+                                  step="0.01"
+                                  className="quote-create__table-input quote-create__table-input--number"
+                                />
+                                <span className="quote-create__price-suffix">€</span>
+                              </div>
+                            </td>
+                            <td>
+                              <div className="quote-create__tva-input">
+                                <input
+                                  type="number"
+                                  value={item.tva}
+                                  onChange={(e) => handleItemChange(index, 'tva', parseFloat(e.target.value) || 0)}
+                                  min="0"
+                                  max="100"
+                                  step="0.1"
+                                  className="quote-create__table-input quote-create__table-input--number"
+                                />
+                                <span className="quote-create__tva-suffix">%</span>
+                              </div>
+                            </td>
+                            <td className="quote-create__item-total">
+                              <span className="quote-create__amount">
+                                {formatCurrency((item.quantity || 0) * (item.price || 0))}
+                              </span>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                onClick={() => removeItem(index)}
+                                className="quote-create__remove-btn"
+                                title="Supprimer"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -640,10 +587,10 @@ const QuoteCreate = () => {
           </div>
 
           {/* Sidebar with Totals */}
-            <aside className="quote-create__sidebar">
-              <Card className="quote-create__totals-card" accentColor="gold">
-                <div className="quote-create__card-header">
-                  <Calculator size={20} />
+          <aside className="quote-create__sidebar">
+            <Card className="quote-create__totals-card">
+              <div className="quote-create__card-header">
+                <Calculator size={20} />
                 <h2>Récapitulatif</h2>
               </div>
               
@@ -676,10 +623,10 @@ const QuoteCreate = () => {
             </Card>
 
             {/* Action Buttons */}
-              <div className="quote-create__actions">
-                <Button
-                  type="button"
-                  variant="secondary"
+            <div className="quote-create__actions">
+              <Button
+                type="button"
+                variant="secondary"
                 fullWidth
                 leftIcon={<Save />}
                 onClick={(e) => handleSubmit(e, true)}
@@ -696,43 +643,210 @@ const QuoteCreate = () => {
                 disabled={submitting}
                 loading={submitting}
               >
-                  {isEditMode ? 'Mettre à jour' : 'Créer le devis'}
-                </Button>
-              </div>
+                {isEditMode ? 'Mettre à jour' : 'Créer le devis'}
+              </Button>
+            </div>
 
-              <Card className="quote-create__card quote-create__insights">
-                <div className="quote-create__card-header">
-                  <FileText size={18} />
-                  <h2>Aperçu rapide</h2>
+            {/* Quick Insights */}
+            <Card className="quote-create__insights">
+              <div className="quote-create__card-header">
+                <FileText size={18} />
+                <h2>Aperçu rapide</h2>
+              </div>
+              <div className="quote-create__insight-grid">
+                <div className="quote-create__insight-item">
+                  <span>Statut</span>
+                  <Badge variant={isEditMode ? 'primary' : 'gold'} size="sm" dot>
+                    {isEditMode ? 'Modification' : 'Nouveau'}
+                  </Badge>
                 </div>
-                <div className="quote-create__insight-grid">
-                  <div className="quote-create__insight-item">
-                    <span>Statut</span>
-                    <Badge variant={isEditMode ? 'primary' : 'gold'} size="sm" dot>
-                      {isEditMode ? 'Modification' : 'Nouveau'}
-                    </Badge>
-                  </div>
-                  <div className="quote-create__insight-item">
-                    <span>Articles</span>
-                    <span className="quote-create__insight-value">{items.length}</span>
-                  </div>
-                  <div className="quote-create__insight-item">
-                    <span>Client</span>
-                    <span className="quote-create__insight-value">
-                      {selectedClient ? `${selectedClient.nom}` : '—'}
-                    </span>
-                  </div>
-                  <div className="quote-create__insight-item">
-                    <span>Validité</span>
-                    <span className="quote-create__insight-value">
-                      {formData.valid_until ? new Date(formData.valid_until).toLocaleDateString('fr-FR') : '—'}
-                    </span>
-                  </div>
+                <div className="quote-create__insight-item">
+                  <span>Articles</span>
+                  <span className="quote-create__insight-value">{items.length}</span>
                 </div>
-              </Card>
-            </aside>
+                <div className="quote-create__insight-item">
+                  <span>Client</span>
+                  <span className="quote-create__insight-value">
+                    {selectedClient ? `${selectedClient.nom}` : '—'}
+                  </span>
+                </div>
+                <div className="quote-create__insight-item">
+                  <span>Validité</span>
+                  <span className="quote-create__insight-value">
+                    {formData.valid_until ? new Date(formData.valid_until).toLocaleDateString('fr-FR') : '—'}
+                  </span>
+                </div>
+              </div>
+            </Card>
+          </aside>
+        </div>
+      </form>
+
+      {/* Client Selection Modal */}
+      <Modal
+        isOpen={clientModalOpen}
+        onClose={() => {
+          setClientModalOpen(false);
+          setClientSearchTerm('');
+        }}
+        title="Sélectionner un client"
+        size="lg"
+      >
+        <Modal.Body>
+          <div className="client-modal-content">
+            <div className="client-modal-search">
+              <div className="quote-create__search-input-wrapper">
+                <input
+                  type="text"
+                  className="quote-create__search-input"
+                  placeholder="Rechercher par nom, société ou email..."
+                  value={clientSearchTerm}
+                  onChange={(e) => setClientSearchTerm(e.target.value)}
+                  autoFocus
+                />
+                {clientSearchTerm && (
+                  <button 
+                    type="button" 
+                    className="quote-create__search-clear"
+                    onClick={() => setClientSearchTerm('')}
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="client-modal-list">
+              {filteredClients.length > 0 ? (
+                filteredClients.map(client => (
+                  <div
+                    key={client.id}
+                    className="client-modal-item"
+                    onClick={() => handleClientSelect(client)}
+                  >
+                    <div className="client-modal-avatar">
+                      {client.nom?.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="client-modal-info">
+                      <div className="client-modal-name">
+                        {client.nom} {client.prenom || ''}
+                      </div>
+                      <div className="client-modal-details">
+                        {client.societe && <span className="client-societe">{client.societe}</span>}
+                        {client.email && <span className="client-email">{client.email}</span>}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="client-modal-empty">
+                  <AlertCircle size={32} />
+                  <p>Aucun client trouvé</p>
+                  <Button variant="gold" onClick={() => navigate('/clients/new')}>
+                    <UserPlus size={16} />
+                    Créer un client
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
-        </form>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="ghost" onClick={() => setClientModalOpen(false)}>
+            Annuler
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Product Selection Modal */}
+      <Modal
+        isOpen={productModalOpen}
+        onClose={() => {
+          setProductModalOpen(false);
+          setSelectedProduct(null);
+          setProductSearchTerm('');
+        }}
+        title="Sélectionner un produit"
+        size="lg"
+      >
+        <Modal.Body>
+          <div className="product-modal-content">
+            <div className="product-modal-search">
+              <div className="quote-create__search-input-wrapper">
+                <input
+                  type="text"
+                  className="quote-create__search-input"
+                  placeholder="Rechercher un produit par nom ou référence..."
+                  value={productSearchTerm}
+                  onChange={(e) => setProductSearchTerm(e.target.value)}
+                  autoFocus
+                />
+                {productSearchTerm && (
+                  <button 
+                    type="button" 
+                    className="quote-create__search-clear"
+                    onClick={() => setProductSearchTerm('')}
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="product-modal-list">
+              {filteredProducts.length > 0 ? (
+                filteredProducts.map(product => (
+                  <div
+                    key={product.id}
+                    className={`product-modal-item ${selectedProduct?.id === product.id ? 'selected' : ''}`}
+                    onClick={() => handleProductSelect(product)}
+                  >
+                    <div className="product-modal-info">
+                      <div className="product-modal-name">{product.nom}</div>
+                      <div className="product-modal-details">
+                        {product.reference && <span className="product-ref">Réf: {product.reference}</span>}
+                        {product.stock !== undefined && (
+                          <span className={`product-stock ${product.stock <= 5 ? 'low-stock' : ''}`}>
+                            Stock: {product.stock}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="product-modal-price">
+                      {formatCurrency(product.prix)}
+                    </div>
+                    {selectedProduct?.id === product.id && (
+                      <Check size={20} className="product-modal-check" />
+                    )}
+                  </div>
+                ))
+              ) : (
+                <div className="product-modal-empty">
+                  <Package size={32} />
+                  <p>Aucun produit trouvé</p>
+                  <Button variant="gold" onClick={() => navigate('/products/new')}>
+                    <Plus size={16} />
+                    Créer un produit
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="product-modal-footer">
+            <Button variant="ghost" onClick={() => setProductModalOpen(false)}>
+              Annuler
+            </Button>
+            <Button 
+              variant="gold" 
+              onClick={addProductToQuote}
+              disabled={!selectedProduct}
+              leftIcon={<Plus />}
+            >
+              Ajouter au devis
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };

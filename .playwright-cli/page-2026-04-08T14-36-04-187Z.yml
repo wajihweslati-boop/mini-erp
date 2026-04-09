@@ -1,0 +1,119 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - img [ref=e7]
+      - generic [ref=e10]: MiniERP
+    - link "A Admin Administrateur" [ref=e11] [cursor=pointer]:
+      - /url: /profile
+      - generic [ref=e12]: A
+      - generic [ref=e13]:
+        - paragraph [ref=e14]: Admin
+        - paragraph [ref=e15]: Administrateur
+    - navigation [ref=e16]:
+      - link "Tableau de bord" [ref=e18] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e20]
+        - generic [ref=e25]: Tableau de bord
+      - link "Mon Entreprise" [ref=e27] [cursor=pointer]:
+        - /url: /mon-entreprise
+        - img [ref=e29]
+        - generic [ref=e33]: Mon Entreprise
+      - generic [ref=e34]:
+        - generic [ref=e35] [cursor=pointer]:
+          - img [ref=e37]
+          - generic [ref=e39]: Gestion
+          - img [ref=e41]
+        - generic [ref=e43]:
+          - link "Clients" [ref=e44] [cursor=pointer]:
+            - /url: /clients
+            - img [ref=e46]
+            - generic [ref=e51]: Clients
+          - link "Produits" [ref=e52] [cursor=pointer]:
+            - /url: /products
+            - img [ref=e54]
+            - generic [ref=e58]: Produits
+          - link "Mouvements de stock" [ref=e59] [cursor=pointer]:
+            - /url: /stock-movements
+            - img [ref=e61]
+            - generic [ref=e64]: Mouvements de stock
+      - generic [ref=e66] [cursor=pointer]:
+        - img [ref=e68]
+        - generic [ref=e71]: Facturation
+        - img [ref=e73]
+      - link "Utilisateurs" [ref=e76] [cursor=pointer]:
+        - /url: /users
+        - img [ref=e78]
+        - generic [ref=e81]: Utilisateurs
+      - link "Journal d'audit" [ref=e83] [cursor=pointer]:
+        - /url: /audit
+        - img [ref=e85]
+        - generic [ref=e88]: Journal d'audit
+    - generic [ref=e90] [cursor=pointer]:
+      - img [ref=e92]
+      - generic [ref=e95]: Déconnexion
+  - generic [ref=e96]:
+    - navigation [ref=e97]:
+      - generic [ref=e99]:
+        - generic [ref=e100]: Bienvenue sur Mini ERP
+        - generic [ref=e101]: Admin
+      - generic [ref=e102]:
+        - generic [ref=e103]:
+          - generic [ref=e104]: 8 avril 2026
+          - generic [ref=e105]: 15:36
+        - generic [ref=e108]:
+          - generic:
+            - img
+          - textbox "Rechercher clients, produits, factures..." [ref=e109]
+        - button "▼" [ref=e111] [cursor=pointer]:
+          - generic [ref=e112]: ▼
+        - button "Mode sombre" [ref=e113] [cursor=pointer]:
+          - img [ref=e114]
+        - button "2" [ref=e117] [cursor=pointer]:
+          - img [ref=e118]
+          - generic [ref=e121]: "2"
+        - button "A Admin" [ref=e123] [cursor=pointer]:
+          - generic [ref=e124]: A
+          - generic [ref=e125]: Admin
+          - img [ref=e126]
+    - main [ref=e128]:
+      - generic [ref=e129]:
+        - generic [ref=e130]:
+          - generic [ref=e131]:
+            - img [ref=e133]
+            - generic [ref=e138]:
+              - heading "Clients" [level=1] [ref=e139]
+              - paragraph [ref=e140]: Gérez votre portefeuille clients
+          - generic [ref=e141]:
+            - button "Importer" [ref=e142] [cursor=pointer]:
+              - img [ref=e144]
+              - generic [ref=e147]: Importer
+            - button "Exporter" [ref=e148] [cursor=pointer]:
+              - img [ref=e150]
+              - generic [ref=e153]: Exporter
+            - button "Nouveau client" [ref=e154] [cursor=pointer]:
+              - img [ref=e156]
+              - generic [ref=e159]: Nouveau client
+        - generic [ref=e160]:
+          - generic [ref=e163]:
+            - generic:
+              - img
+            - searchbox "Rechercher par nom, email, téléphone..." [ref=e164]
+          - generic [ref=e165]:
+            - button "Tous 0" [ref=e166] [cursor=pointer]:
+              - generic [ref=e167]: Tous
+              - generic [ref=e168]: "0"
+            - button "Actifs 0" [ref=e169] [cursor=pointer]:
+              - img [ref=e170]
+              - generic [ref=e173]: Actifs
+              - generic [ref=e174]: "0"
+            - button "Inactifs 0" [ref=e175] [cursor=pointer]:
+              - img [ref=e176]
+              - generic [ref=e180]: Inactifs
+              - generic [ref=e181]: "0"
+        - generic [ref=e183]:
+          - img [ref=e185]
+          - heading "Aucun client" [level=3] [ref=e190]
+          - paragraph [ref=e191]: Commencez par ajouter votre premier client pour développer votre activité.
+          - button "Ajouter un client" [ref=e192] [cursor=pointer]:
+            - img [ref=e194]
+            - generic [ref=e197]: Ajouter un client

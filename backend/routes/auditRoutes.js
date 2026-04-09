@@ -9,5 +9,6 @@ router.use(isAdmin);
 
 router.get('/logs', auditController.getLogs);
 router.get('/stats', auditController.getStats);
+router.post('/logs', auditController.createLog);
 
 module.exports = router;

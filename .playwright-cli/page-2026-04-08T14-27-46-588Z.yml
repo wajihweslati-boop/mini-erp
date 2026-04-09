@@ -1,0 +1,62 @@
+- generic [ref=e4]:
+  - button "▼" [ref=e7] [cursor=pointer]:
+    - generic [ref=e8]: ▼
+  - generic [ref=e10]:
+    - generic [ref=e11]:
+      - img [ref=e13]
+      - heading "Rejoignez Mini ERP" [level=1] [ref=e15]
+      - paragraph [ref=e16]: Créez votre compte et commencez à gérer votre entreprise en quelques minutes.
+    - generic [ref=e17]:
+      - generic [ref=e18]:
+        - img [ref=e19]
+        - generic [ref=e22]: Essai gratuit 14 jours
+      - list [ref=e23]:
+        - listitem [ref=e24]:
+          - img [ref=e26]
+          - generic [ref=e31]: Vue d'ensemble immédiate de votre activité (CA, factures, clients).
+        - listitem [ref=e32]:
+          - img [ref=e34]
+          - generic [ref=e37]: "Pensé pour les TPE/PME : prise en main rapide, sans formation lourde."
+        - listitem [ref=e38]:
+          - img [ref=e40]
+          - generic [ref=e42]: Données hébergées en Europe, sauvegardées et chiffrées.
+        - listitem [ref=e43]:
+          - img [ref=e45]
+          - generic [ref=e47]: Support 7j/7
+  - generic [ref=e49]:
+    - generic [ref=e50]:
+      - heading "Créer un compte" [level=2] [ref=e51]
+      - paragraph [ref=e52]: Remplissez le formulaire pour commencer
+    - generic [ref=e53]:
+      - generic [ref=e54]:
+        - generic [ref=e55]:
+          - img [ref=e56]
+          - text: Nom complet
+        - textbox "Nom complet" [ref=e60]:
+          - /placeholder: Jean Dupont
+      - generic [ref=e61]:
+        - generic [ref=e62]:
+          - img [ref=e63]
+          - text: Email
+        - textbox "Email" [ref=e67]:
+          - /placeholder: vous@entreprise.com
+      - generic [ref=e68]:
+        - generic [ref=e69]:
+          - generic [ref=e70]:
+            - img [ref=e71]
+            - text: Mot de passe
+          - textbox "Mot de passe" [ref=e75]:
+            - /placeholder: ••••••••
+        - generic [ref=e76]:
+          - generic [ref=e77]:
+            - img [ref=e78]
+            - text: Confirmer le mot de passe
+          - textbox "Confirmer le mot de passe" [ref=e82]:
+            - /placeholder: ••••••••
+    - button "S'inscrire" [ref=e83] [cursor=pointer]:
+      - generic [ref=e84]: S'inscrire
+      - img [ref=e85]
+    - paragraph [ref=e87]:
+      - text: Déjà un compte ?
+      - link "Se connecter" [ref=e88] [cursor=pointer]:
+        - /url: /login

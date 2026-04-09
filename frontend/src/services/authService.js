@@ -5,8 +5,10 @@ export const authService = {
   // ========== INSCRIPTION ==========
   register: async (userData) => {
     try {
-      console.log('📝 Tentative d\'inscription:', userData.email);
-      const response = await api.post('/auth/register', userData);
+      const normalizedEmail = String(userData?.email || '').trim().toLowerCase();
+      const payload = { ...userData, email: normalizedEmail };
+      console.log('📝 Tentative d\'inscription:', payload.email);
+      const response = await api.post('/auth/register', payload);
       console.log('✅ Inscription réussie:', response.data);
       if (response.data && response.data.data && response.data.data.token) {
         return response.data;
@@ -22,8 +24,9 @@ export const authService = {
   // ========== CONNEXION ==========
   login: async (email, password) => {
     try {
-      console.log('🔑 Tentative de connexion:', email);
-      const response = await api.post('/auth/login', { email, password });
+      const normalizedEmail = String(email || '').trim().toLowerCase();
+      console.log('🔑 Tentative de connexion:', normalizedEmail);
+      const response = await api.post('/auth/login', { email: normalizedEmail, password });
       console.log('✅ Connexion réussie:', response.data);
       if (response.data && response.data.data && response.data.data.token) {
         return response.data;

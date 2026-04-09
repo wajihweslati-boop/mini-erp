@@ -4,7 +4,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useNotifications } from '../../context/NotificationContext';
 import LanguageSwitcher from '../common/LanguageSwitcher';
+import NotificationBell from '../notifications/NotificationBell';
 import { 
   Menu, 
   Search, 
@@ -17,8 +19,6 @@ import {
   LogOut,
   ChevronDown,
   FileText,
-  DollarSign,
-  AlertTriangle,
   Package
 } from 'lucide-react';
 import './Layout.css';
@@ -28,59 +28,14 @@ const Navbar = ({ toggleSidebar }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { darkMode, toggleDarkMode } = useTheme();
+  const { unreadCount } = useNotifications();
   
-  const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [allData, setAllData] = useState({ clients: [], products: [], invoices: [] });
-
-  const [notifications, setNotifications] = useState([
-    { 
-      id: 1, 
-      type: 'invoice', 
-      title: 'Nouvelle facture créée', 
-      message: 'Facture FACT-2026-001 créée avec succès',
-      time: '5 min', 
-      read: false, 
-      icon: FileText,
-      link: '/invoices'
-    },
-    { 
-      id: 2, 
-      type: 'payment', 
-      title: 'Paiement reçu', 
-      message: 'Paiement de 1 250 € reçu de Tech Solutions',
-      time: '1 heure', 
-      read: false, 
-      icon: DollarSign,
-      link: '/invoices'
-    },
-    { 
-      id: 3, 
-      type: 'stock', 
-      title: 'Stock faible', 
-      message: 'Souris Sans Fil : 5 unités restantes',
-      time: '2 heures', 
-      read: true, 
-      icon: AlertTriangle,
-      link: '/products'
-    },
-    { 
-      id: 4, 
-      type: 'client', 
-      title: 'Nouveau client', 
-      message: 'Dupont Jean vient de s\'inscrire',
-      time: '3 heures', 
-      read: true, 
-      icon: User,
-      link: '/clients'
-    }
-  ]);
-
-  const unreadCount = notifications.filter(n => !n.read).length;
 
   // Charger les données pour la recherche
   useEffect(() => {
@@ -213,31 +168,6 @@ const Navbar = ({ toggleSidebar }) => {
     });
   };
 
-  const markAllAsRead = () => {
-    setNotifications(prev =>
-      prev.map(notif => ({ ...notif, read: true }))
-    );
-  };
-
-  const markAsRead = (id) => {
-    setNotifications(prev =>
-      prev.map(notif =>
-        notif.id === id ? { ...notif, read: true } : notif
-      )
-    );
-  };
-
-  const handleNotificationClick = (notification) => {
-    markAsRead(notification.id);
-    setShowNotifications(false);
-    navigate(notification.link);
-  };
-
-  const goToNotificationsPage = () => {
-    setShowNotifications(false);
-    navigate('/notifications');
-  };
-
   return (
     <nav className="navbar">
       <div className="navbar-left">
@@ -330,68 +260,7 @@ const Navbar = ({ toggleSidebar }) => {
           {darkMode ? <Sun size={18} /> : <Moon size={18} />}
         </button>
 
-        {/* Notifications */}
-        <div className="notifications-dropdown">
-          <button 
-            className="notification-btn"
-            onClick={() => setShowNotifications(!showNotifications)}
-            title={t('notifications', 'Notifications')}
-          >
-            <Bell size={18} />
-            {unreadCount > 0 && (
-              <span className="notification-badge">{unreadCount}</span>
-            )}
-          </button>
-          
-          {showNotifications && (
-            <div className="notification-menu">
-              <div className="notification-header">
-                <h4>{t('notifications', 'Notifications')}</h4>
-                {unreadCount > 0 && (
-                  <button className="mark-read" onClick={markAllAsRead}>
-                    {t('mark_all_read', 'Tout marquer lu')}
-                  </button>
-                )}
-              </div>
-              
-              <div className="notification-list">
-                {notifications.length === 0 ? (
-                  <div className="notification-empty">
-                    <Bell size={24} />
-                    <p>{t('no_notifications', 'Aucune notification')}</p>
-                  </div>
-                ) : (
-                  notifications.map(notif => {
-                    const NotifIcon = notif.icon;
-                    return (
-                      <div 
-                        key={notif.id} 
-                        className={`notification-item ${!notif.read ? 'unread' : ''}`}
-                        onClick={() => handleNotificationClick(notif)}
-                      >
-                        <div className="notification-icon">
-                          <NotifIcon size={18} />
-                        </div>
-                        <div className="notification-content">
-                          <p className="notification-title">{notif.title}</p>
-                          <p className="notification-text">{notif.message}</p>
-                          <span className="notification-time">{t('time_ago', 'Il y a')} {notif.time}</span>
-                        </div>
-                        {!notif.read && <div className="notification-dot"></div>}
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-              
-              <div className="notification-footer">
-                <button className="view-all-btn" onClick={goToNotificationsPage}>
-                  {t('view_all', 'Voir toutes les notifications')}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+        <NotificationBell />
 
         {/* Menu utilisateur */}
         <div className="user-dropdown">

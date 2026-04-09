@@ -26,7 +26,7 @@ const User = {
   // ========== TROUVER UN UTILISATEUR PAR EMAIL ==========
   findByEmail: async (email) => {
     const [rows] = await db.query(
-      'SELECT * FROM users WHERE email = ?',
+      'SELECT * FROM users WHERE LOWER(TRIM(email)) = LOWER(TRIM(?)) LIMIT 1',
       [email]
     );
     return rows[0];
@@ -159,7 +159,7 @@ const User = {
 
   // ========== VÉRIFIER SI L'EMAIL EXISTE DÉJÀ ==========
   emailExists: async (email, excludeId = null) => {
-    let query = 'SELECT id FROM users WHERE email = ?';
+    let query = 'SELECT id FROM users WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))';
     const params = [email];
     
     if (excludeId) {

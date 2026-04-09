@@ -1,5 +1,5 @@
 // frontend/src/pages/users/Users.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { userService } from '../../services/userService';
 import { useAuth } from '../../context/AuthContext';
 import Message from '../../components/common/Message';
@@ -22,11 +22,12 @@ const Users = () => {
   });
   const [errors, setErrors] = useState({});
 
-  useEffect(() => {
-    loadUsers();
+  const showMessage = useCallback((type, text) => {
+    setMessage({ type, text });
+    setTimeout(() => setMessage({ type: '', text: '' }), 3000);
   }, []);
 
-  const loadUsers = async () => {
+  const loadUsers = useCallback(async () => {
     try {
       setLoading(true);
       const response = await userService.getAll();
@@ -55,9 +56,9 @@ const Users = () => {
         }
       }
       
-    console.log('📦 3. Utilisateurs extraits:', usersList);
-    console.log('📦 4. Nombre d\'utilisateurs:', usersList.length);
-    setUsers(usersList);
+      console.log('📦 3. Utilisateurs extraits:', usersList);
+      console.log('📦 4. Nombre d\'utilisateurs:', usersList.length);
+      setUsers(usersList);
       
     } catch (error) {
       console.error('❌ Erreur chargement:', error);
@@ -66,12 +67,11 @@ const Users = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showMessage]);
 
-  const showMessage = (type, text) => {
-    setMessage({ type, text });
-    setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-  };
+  useEffect(() => {
+    loadUsers();
+  }, [loadUsers]);
 
   const resetForm = () => {
     setFormData({
@@ -184,31 +184,62 @@ const Users = () => {
     }
   };
 
+  const roleStats = useMemo(() => (
+    users.reduce((acc, userItem) => {
+      acc.total += 1;
+      if (userItem.role === 'admin') acc.admin += 1;
+      if (userItem.role === 'manager') acc.manager += 1;
+      if (userItem.role === 'commercial') acc.commercial += 1;
+      return acc;
+    }, { total: 0, admin: 0, manager: 0, commercial: 0 })
+  ), [users]);
+
   if (loading) {
     return <Spinner size="large" text="Chargement des utilisateurs..." />;
   }
 
-  return (
-    <RoleGuard allowedRoles={['admin']}>
-      <div className="users-container">
+    return (
+      <RoleGuard allowedRoles={['admin']}>
+      <div className="users-container users-admin-page">
         {/* Header */}
         <div className="page-header">
-          <div>
+          <div className="header-main">
+            <span className="header-kicker">Administration</span>
             <h1>Gestion des utilisateurs</h1>
-            <p>Gérez les comptes de votre entreprise</p>
+            <p>Pilotez les accès de votre entreprise avec des rôles bien définis.</p>
+          </div>
+          <div className="header-stats">
+            <div className="stat-card">
+              <span>Total</span>
+              <strong>{roleStats.total}</strong>
+            </div>
+            <div className="stat-card">
+              <span>Admins</span>
+              <strong>{roleStats.admin}</strong>
+            </div>
+            <div className="stat-card">
+              <span>Managers</span>
+              <strong>{roleStats.manager}</strong>
+            </div>
+            <div className="stat-card">
+              <span>Commerciaux</span>
+              <strong>{roleStats.commercial}</strong>
+            </div>
           </div>
           <button className="btn-add" onClick={() => { resetForm(); setShowForm(true); }}>
-            <span>➕</span> Nouvel utilisateur
+            <span>+</span> Nouvel utilisateur
           </button>
         </div>
 
         {/* Message de notification */}
         {message.text && (
-          <Message
-            type={message.type}
-            message={message.text}
-            onClose={() => setMessage({ type: '', text: '' })}
-          />
+          <div className="message-zone">
+            <Message
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage({ type: '', text: '' })}
+            />
+          </div>
         )}
 
         {/* Formulaire d'ajout/modification */}
@@ -218,7 +249,7 @@ const Users = () => {
               <h2>{editingId ? 'Modifier' : 'Nouvel'} utilisateur</h2>
               <button className="btn-close" onClick={resetForm}>×</button>
             </div>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} className="user-form">
               <div className="form-group">
                 <label>Nom *</label>
                 <input
@@ -281,6 +312,10 @@ const Users = () => {
 
         {/* Liste des utilisateurs */}
         <div className="users-list">
+          <div className="list-header">
+            <h3>Liste des comptes</h3>
+            <p>{users.length} utilisateur{users.length > 1 ? 's' : ''} visible{users.length > 1 ? 's' : ''}</p>
+          </div>
           {users.length === 0 ? (
             <div className="no-data">
               <p>Aucun utilisateur trouvé</p>
@@ -354,7 +389,7 @@ const Users = () => {
 
         {/* Information sur les rôles */}
         <div className="roles-info">
-          <h3>🔐 Permissions par rôle</h3>
+          <h3>Permissions par rôle</h3>
           <div className="roles-grid">
             <div className="role-card admin">
               <h4>Administrateur</h4>

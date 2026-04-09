@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
@@ -21,7 +21,7 @@ import Spinner from '../../components/common/Spinner';
 import './Payment.css';
 
 // Vérifier que la clé Stripe est configurée
-const STRIPE_PUBLIC_KEY = process.env.REACT_APP_STRIPE_PUBLIC_KEY;
+const STRIPE_PUBLIC_KEY = import.meta.env.VITE_STRIPE_PUBLIC_KEY || import.meta.env.REACT_APP_STRIPE_PUBLIC_KEY;
 
 const stripePromise = STRIPE_PUBLIC_KEY 
   ? loadStripe(STRIPE_PUBLIC_KEY)
@@ -220,11 +220,14 @@ const Payment = () => {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState({ type: '', text: '' });
 
-  useEffect(() => {
-    loadInvoice();
-  }, [invoiceId]);
-
-  const loadInvoice = async () => {
+  const loadInvoice = useCallback(async () => {
+    if (!invoiceId) {
+      setMessage({ type: 'error', text: 'ID de facture manquant' });
+      setLoading(false);
+      setTimeout(() => navigate('/invoices'), 2000);
+      return;
+    }
+    
     try {
       const response = await invoiceService.getById(invoiceId);
       setInvoice(response?.data || response);
@@ -234,15 +237,23 @@ const Payment = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [invoiceId, navigate]);
+
+  useEffect(() => {
+    loadInvoice();
+  }, [loadInvoice]);
 
   if (loading) {
-    return <Spinner size="large" text="Chargement de la facture..." />;
+    return (
+      <div className="payment-redesign-page payment-container payment-loading-state">
+        <Spinner size="large" text="Chargement de la facture..." />
+      </div>
+    );
   }
 
   if (!invoice) {
     return (
-      <div className="payment-container">
+      <div className="payment-redesign-page payment-container">
         <Message
           type="error"
           message={message.text || 'Erreur lors du chargement'}
@@ -253,7 +264,7 @@ const Payment = () => {
   }
 
   return (
-    <div className="payment-container">
+    <div className="payment-redesign-page payment-container">
       <div className="page-header">
         <div className="header-content">
           <div className="header-icon">
@@ -281,8 +292,8 @@ const Payment = () => {
             </div>
             <h2>Configuration Stripe manquante</h2>
             <p>La clé publique Stripe n'est pas configurée.</p>
-            <p className="small">Veuillez ajouter <code>REACT_APP_STRIPE_PUBLIC_KEY</code> au fichier <code>.env</code></p>
-            <button onClick={() => navigate('/invoices')} className="btn-back">
+            <p className="small">Veuillez ajouter <code>VITE_STRIPE_PUBLIC_KEY</code> au fichier <code>.env</code></p>
+            <button onClick={() => navigate('/invoices')} className="btn-back" type="button">
               <ArrowLeft size={18} />
               <span>Retour aux factures</span>
             </button>
@@ -296,7 +307,7 @@ const Payment = () => {
             </div>
             <h2>Facture déjà payée</h2>
             <p>Cette facture a déjà été payée le {new Date(invoice.paid_date).toLocaleDateString('fr-FR')}</p>
-            <button onClick={() => navigate('/invoices')} className="btn-back">
+            <button onClick={() => navigate('/invoices')} className="btn-back" type="button">
               <ArrowLeft size={18} />
               <span>Retour aux factures</span>
             </button>

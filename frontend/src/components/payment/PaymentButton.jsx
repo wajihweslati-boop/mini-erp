@@ -3,14 +3,15 @@ import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import api from '../../services/api';
 
-const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_PUBLIC_KEY);
+const stripePublicKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY || import.meta.env.REACT_APP_STRIPE_PUBLIC_KEY;
+const stripePromise = loadStripe(stripePublicKey);
 
 const PaymentForm = ({ amount, invoiceId, onSuccess }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  console.log('Clé Stripe :', process.env.REACT_APP_STRIPE_PUBLIC_KEY);
+  console.log('Cle Stripe :', stripePublicKey);
   async function handleSubmit(e) {
         e.preventDefault();
         if (!stripe || !elements) return;

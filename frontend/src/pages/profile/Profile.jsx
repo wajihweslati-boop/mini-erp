@@ -4,7 +4,6 @@ import { useAuth } from '../../context/AuthContext';
 import { userService } from '../../services/userService';
 import Message from '../../components/common/Message';
 import Spinner from '../../components/common/Spinner';
-import { quoteService } from '../../services/quoteService';
 
 import './Profile.css';
 
@@ -30,7 +29,7 @@ const Profile = () => {
     confirmPassword: ''
   });
   
-  const [errors, setErrors] = useState({});
+  const [, setErrors] = useState({});
 
   const showMessage = (type, text) => {
     setMessage({ type, text });
@@ -38,6 +37,12 @@ const Profile = () => {
   };
 
   const handleAvatarClick = () => fileInputRef.current?.click();
+  const handleAvatarKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleAvatarClick();
+    }
+  };
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
@@ -92,9 +97,6 @@ const Profile = () => {
       setLoading(false);
     }
   };
-  const loadQuotes = async () => {
-  const response = await quoteService.getAll(); // ✅
-};
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
@@ -114,10 +116,16 @@ const Profile = () => {
     }
   };
 
-  if (loading) return <Spinner size="large" text="Chargement..." />;
+  if (loading) {
+    return (
+      <div className="profile-redesign-page profile-container profile-loading-state">
+        <Spinner size="large" text="Chargement..." />
+      </div>
+    );
+  }
 
   return (
-    <div className="profile-container">
+    <div className="profile-redesign-page profile-container">
       {message.text && <Message type={message.type} message={message.text} onClose={() => setMessage({ type: '', text: '' })} />}
 
       <div className="profile-header">
@@ -128,7 +136,7 @@ const Profile = () => {
       <div className="profile-card">
         <div className="profile-sidebar">
           <div className="avatar-section">
-            <div className="avatar-container" onClick={handleAvatarClick}>
+            <div className="avatar-container" onClick={handleAvatarClick} onKeyDown={handleAvatarKeyDown} role="button" tabIndex={0}>
               {avatarPreview ? (
                 <img src={avatarPreview} alt="Avatar" className="avatar-image" />
               ) : (
@@ -145,10 +153,10 @@ const Profile = () => {
           </div>
 
           <div className="profile-tabs">
-            <button className={`tab-btn ${activeTab === 'info' ? 'active' : ''}`} onClick={() => setActiveTab('info')}>
+            <button className={`tab-btn ${activeTab === 'info' ? 'active' : ''}`} onClick={() => setActiveTab('info')} type="button">
               👤 Informations
             </button>
-            <button className={`tab-btn ${activeTab === 'password' ? 'active' : ''}`} onClick={() => setActiveTab('password')}>
+            <button className={`tab-btn ${activeTab === 'password' ? 'active' : ''}`} onClick={() => setActiveTab('password')} type="button">
               🔒 Sécurité
             </button>
           </div>
@@ -156,7 +164,7 @@ const Profile = () => {
 
         <div className="profile-content">
           {activeTab === 'info' && (
-            <form onSubmit={handleProfileSubmit}>
+            <form onSubmit={handleProfileSubmit} className="profile-form">
               <h2>Informations personnelles</h2>
               <div className="form-group">
                 <label>Nom complet</label>
@@ -179,7 +187,7 @@ const Profile = () => {
           )}
 
           {activeTab === 'password' && (
-            <form onSubmit={handlePasswordSubmit}>
+            <form onSubmit={handlePasswordSubmit} className="profile-form">
               <h2>Changer le mot de passe</h2>
               <div className="form-group">
                 <label>Mot de passe actuel</label>

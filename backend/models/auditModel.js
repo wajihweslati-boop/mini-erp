@@ -90,4 +90,4 @@ const auditMiddleware = (entity) => {
   };
 };
 
-module.exports = { Audit, auditMiddleware };
+module.exports.auditMiddleware = auditMiddleware;

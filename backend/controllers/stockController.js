@@ -1,5 +1,6 @@
 const db = require('../config/db');
 const Stock = require('../models/stockModel');
+const NotificationService = require('../services/notificationService');
 
 // Récupérer tous les mouvements de stock d'un produit
 exports.getMovements = async (req, res) => {
@@ -35,6 +36,25 @@ exports.addExit = async (req, res) => {
   try {
     const { product_id, quantity, reason, notes } = req.body;
     const result = await Stock.addExit({ product_id, quantity, reason, notes, companyId: req.user.companyId, userId: req.user.id });
+
+    const [productRows] = await db.query(
+      'SELECT id, nom, stock FROM products WHERE id = ? AND companyId = ?',
+      [product_id, req.user.companyId]
+    );
+    const product = productRows[0];
+    if (product && Number(product.stock) <= 5) {
+      const io = req.app.get('io');
+      const notificationService = new NotificationService(io);
+      await notificationService.notifyLowStock({
+        companyId: req.user.companyId,
+        productId: product.id,
+        productName: product.nom,
+        currentStock: Number(product.stock),
+        threshold: 5,
+        triggeredBy: req.user.id
+      });
+    }
+
     res.json({ success: true, data: result, message: 'Sortie de stock enregistrée' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

@@ -116,7 +116,7 @@ const Settings = () => {
   if (loading) return <Spinner size="large" text={t('loading', 'Chargement...')} />;
 
   return (
-    <div className="settings-container">
+    <div className="settings-container settings-page-shell">
       {message.text && (
         <Message type={message.type} message={message.text} onClose={() => setMessage({ type: '', text: '' })} />
       )}

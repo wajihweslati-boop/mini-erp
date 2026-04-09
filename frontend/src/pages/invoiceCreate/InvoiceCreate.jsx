@@ -1,11 +1,10 @@
-// frontend/src/pages/invoiceCreate/InvoiceCreate.jsx
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { 
   FileText, User, Package, Plus, Trash2, Save, Send, 
   Calculator, Calendar, Building2, Mail, Phone, MapPin,
   Search, X, Eye, Percent, AlertCircle, Check, ChevronDown,
-  UserPlus, FileDown, Printer
+  UserPlus, FileDown, Printer, Users, ShoppingBag
 } from 'lucide-react';
 import { clientService } from '../../services/clientService';
 import { productService } from '../../services/productService';
@@ -28,15 +27,15 @@ const InvoiceCreate = () => {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   
-  // Client search state
-  const [clientSearch, setClientSearch] = useState('');
-  const [clientDropdownOpen, setClientDropdownOpen] = useState(false);
+  // Client selection state
   const [selectedClient, setSelectedClient] = useState(null);
-  const clientSearchRef = useRef(null);
+  const [clientModalOpen, setClientModalOpen] = useState(false);
+  const [clientSearchTerm, setClientSearchTerm] = useState('');
   
-  // Product search state
-  const [productSearches, setProductSearches] = useState({});
-  const [productDropdowns, setProductDropdowns] = useState({});
+  // Product selection state
+  const [productModalOpen, setProductModalOpen] = useState(false);
+  const [productSearchTerm, setProductSearchTerm] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState(null);
   
   // Preview modal
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -49,23 +48,10 @@ const InvoiceCreate = () => {
     discount: 0
   });
   
-  const [items, setItems] = useState([
-    { product_id: '', description: '', quantity: 1, price: 0, tva: 20 }
-  ]);
+  const [items, setItems] = useState([]);
 
   useEffect(() => {
     loadData();
-  }, []);
-
-  // Close dropdowns on outside click
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (clientSearchRef.current && !clientSearchRef.current.contains(e.target)) {
-        setClientDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const loadData = async () => {
@@ -75,8 +61,8 @@ const InvoiceCreate = () => {
         clientService.getAll(),
         productService.getAll()
       ]);
-      setClients(clientsRes.data);
-      setProducts(productsRes.data);
+      setClients(clientsRes.data || []);
+      setProducts(productsRes.data || []);
       
       // Load invoice data if editing
       if (isEditMode) {
@@ -84,13 +70,14 @@ const InvoiceCreate = () => {
         const invoice = invoiceRes.data;
         setFormData({
           client_id: invoice.client_id,
-          invoice_date: invoice.invoice_date?.split('T')[0] || '',
+          invoice_date: invoice.invoice_date?.split('T')[0] || new Date().toISOString().split('T')[0],
           due_date: invoice.due_date?.split('T')[0] || '',
           notes: invoice.notes || '',
           discount: invoice.discount || 0
         });
         if (invoice.items?.length > 0) {
           setItems(invoice.items.map(item => ({
+            id: item.id || Date.now() + Math.random(),
             product_id: item.product_id || '',
             description: item.description,
             quantity: item.quantity,
@@ -98,13 +85,13 @@ const InvoiceCreate = () => {
             tva: item.tva || 20
           })));
         }
-        const client = clientsRes.data.find(c => c.id === invoice.client_id);
+        const client = clientsRes.data?.find(c => c.id === invoice.client_id);
         if (client) {
           setSelectedClient(client);
-          setClientSearch(`${client.nom} ${client.prenom || ''}`);
         }
       }
     } catch (error) {
+      console.error('Erreur chargement:', error);
       showMessage('error', 'Erreur de chargement des données');
     } finally {
       setLoading(false);
@@ -116,42 +103,79 @@ const InvoiceCreate = () => {
     setTimeout(() => setMessage({ type: '', text: '' }), 4000);
   };
 
-  // Filtered clients based on search
+  // Filtered clients for modal
   const filteredClients = useMemo(() => {
-    if (!clientSearch) return clients;
-    const search = clientSearch.toLowerCase();
+    if (!clientSearchTerm.trim()) return clients;
+    const search = clientSearchTerm.toLowerCase();
     return clients.filter(client => 
       client.nom?.toLowerCase().includes(search) ||
       client.prenom?.toLowerCase().includes(search) ||
       client.societe?.toLowerCase().includes(search) ||
       client.email?.toLowerCase().includes(search)
     );
-  }, [clients, clientSearch]);
+  }, [clients, clientSearchTerm]);
 
-  // Handle client selection
+  // Filtered products for modal
+  const filteredProducts = useMemo(() => {
+    if (!productSearchTerm.trim()) return products;
+    const search = productSearchTerm.toLowerCase();
+    return products.filter(product => 
+      product.nom?.toLowerCase().includes(search) ||
+      product.reference?.toLowerCase().includes(search)
+    );
+  }, [products, productSearchTerm]);
+
+  // Handle client selection from modal
   const handleClientSelect = (client) => {
     setSelectedClient(client);
-    setFormData({ ...formData, client_id: client.id });
-    setClientSearch(`${client.nom} ${client.prenom || ''}`);
-    setClientDropdownOpen(false);
+    setFormData(prev => ({ ...prev, client_id: client.id }));
+    setClientModalOpen(false);
+    setClientSearchTerm('');
   };
 
   // Clear client selection
   const clearClientSelection = () => {
     setSelectedClient(null);
-    setFormData({ ...formData, client_id: '' });
-    setClientSearch('');
+    setFormData(prev => ({ ...prev, client_id: '' }));
   };
 
-  const addItem = () => {
-    setItems([...items, { product_id: '', description: '', quantity: 1, price: 0, tva: 20 }]);
+  // Handle product selection from modal
+  const handleProductSelect = (product) => {
+    setSelectedProduct(product);
+  };
+
+  // Add product to items
+  const addProductToInvoice = () => {
+    if (!selectedProduct) return;
+    
+    setItems([...items, {
+      id: Date.now() + Math.random(),
+      product_id: selectedProduct.id,
+      description: selectedProduct.nom,
+      quantity: 1,
+      price: selectedProduct.prix,
+      tva: selectedProduct.tva || 20
+    }]);
+    
+    setProductModalOpen(false);
+    setSelectedProduct(null);
+    setProductSearchTerm('');
+  };
+
+  // Add custom item (without product selection)
+  const addCustomItem = () => {
+    setItems([...items, {
+      id: Date.now() + Math.random(),
+      product_id: null,
+      description: '',
+      quantity: 1,
+      price: 0,
+      tva: 20
+    }]);
   };
 
   const removeItem = (index) => {
-    if (items.length === 1) {
-      showMessage('warning', 'Vous devez avoir au moins un article');
-      return;
-    }
+    if (items.length === 0) return;
     const newItems = items.filter((_, i) => i !== index);
     setItems(newItems);
   };
@@ -159,32 +183,7 @@ const InvoiceCreate = () => {
   const handleItemChange = (index, field, value) => {
     const newItems = [...items];
     newItems[index][field] = value;
-    
-    if (field === 'product_id' && value) {
-      const product = products.find(p => p.id === parseInt(value));
-      if (product) {
-        newItems[index].description = product.nom;
-        newItems[index].price = product.prix;
-        newItems[index].tva = product.tva || 20;
-      }
-    }
-    
     setItems(newItems);
-  };
-
-  // Handle product selection from dropdown
-  const handleProductSelect = (index, product) => {
-    const newItems = [...items];
-    newItems[index] = {
-      ...newItems[index],
-      product_id: product.id,
-      description: product.nom,
-      price: product.prix,
-      tva: product.tva || 20
-    };
-    setItems(newItems);
-    setProductSearches({ ...productSearches, [index]: '' });
-    setProductDropdowns({ ...productDropdowns, [index]: false });
   };
 
   // Calculations
@@ -224,13 +223,12 @@ const InvoiceCreate = () => {
   const handleSubmit = async (e, asDraft = false) => {
     e?.preventDefault();
     
-    // Validation
     if (!formData.client_id) {
       showMessage('error', 'Veuillez sélectionner un client');
       return;
     }
     
-    if (items.length === 0 || !items[0].description) {
+    if (items.length === 0) {
       showMessage('error', 'Ajoutez au moins un article');
       return;
     }
@@ -238,18 +236,6 @@ const InvoiceCreate = () => {
     const invalidItems = items.filter(item => !item.description);
     if (invalidItems.length > 0) {
       showMessage('error', 'Tous les articles doivent avoir une description');
-      return;
-    }
-
-    const invalidQty = items.filter(item => item.quantity <= 0);
-    if (invalidQty.length > 0) {
-      showMessage('error', 'Les quantités doivent être supérieures à 0');
-      return;
-    }
-
-    const invalidPrice = items.filter(item => item.price <= 0);
-    if (invalidPrice.length > 0) {
-      showMessage('error', 'Les prix doivent être supérieurs à 0');
       return;
     }
 
@@ -302,7 +288,6 @@ const InvoiceCreate = () => {
 
   return (
     <div className="invoice-create">
-      {/* Page Header */}
       <header className="invoice-create__header">
         <div className="invoice-create__header-left">
           <div className="invoice-create__icon">
@@ -318,36 +303,23 @@ const InvoiceCreate = () => {
           </div>
         </div>
         <div className="invoice-create__header-actions">
-          <Button 
-            variant="ghost" 
-            leftIcon={<Eye />}
-            onClick={() => setPreviewOpen(true)}
-          >
+          <Button variant="ghost" leftIcon={<Eye />} onClick={() => setPreviewOpen(true)}>
             Aperçu
           </Button>
-          <Button 
-            variant="secondary" 
-            onClick={() => navigate('/invoices')}
-          >
+          <Button variant="secondary" onClick={() => navigate('/invoices')}>
             Annuler
           </Button>
         </div>
       </header>
 
-      {/* Messages */}
       {message.text && (
-        <Message
-          type={message.type}
-          message={message.text}
-          onClose={() => setMessage({ type: '', text: '' })}
-        />
+        <Message type={message.type} message={message.text} onClose={() => setMessage({ type: '', text: '' })} />
       )}
 
       <form onSubmit={handleSubmit} className="invoice-create__form">
         <div className="invoice-create__layout">
-          {/* Main Content */}
           <div className="invoice-create__main">
-            {/* Client Selection Section */}
+            {/* Client Selection Section - Avec bouton de sélection */}
             <Card className="invoice-create__card">
               <div className="invoice-create__card-header">
                 <User size={20} />
@@ -356,93 +328,23 @@ const InvoiceCreate = () => {
               </div>
               
               <div className="invoice-create__client-section">
-                <div className="invoice-create__client-search" ref={clientSearchRef}>
-                  <div className="invoice-create__search-input-wrapper">
-                    <Search size={18} className="invoice-create__search-icon" />
-                    <input
-                      type="text"
-                      className="invoice-create__search-input"
-                      placeholder="Rechercher un client par nom, société ou email..."
-                      value={clientSearch}
-                      onChange={(e) => {
-                        setClientSearch(e.target.value);
-                        setClientDropdownOpen(true);
-                        if (!e.target.value) clearClientSelection();
-                      }}
-                      onFocus={() => setClientDropdownOpen(true)}
-                    />
-                    {clientSearch && (
-                      <button 
-                        type="button" 
-                        className="invoice-create__search-clear"
-                        onClick={clearClientSelection}
-                      >
-                        <X size={16} />
-                      </button>
-                    )}
-                    <ChevronDown 
-                      size={18} 
-                      className={`invoice-create__dropdown-arrow ${clientDropdownOpen ? 'open' : ''}`} 
-                    />
-                  </div>
-                  
-                  {clientDropdownOpen && (
-                    <div className="invoice-create__client-dropdown">
-                      <div className="invoice-create__dropdown-header">
-                        <span>{filteredClients.length} client(s) trouvé(s)</span>
-                        <button 
-                          type="button" 
-                          className="invoice-create__new-client-btn"
-                          onClick={() => navigate('/clients/new')}
-                        >
-                          <UserPlus size={14} />
-                          Nouveau client
-                        </button>
-                      </div>
-                      <div className="invoice-create__client-list">
-                        {filteredClients.length > 0 ? (
-                          filteredClients.map(client => (
-                            <div
-                              key={client.id}
-                              className={`invoice-create__client-option ${selectedClient?.id === client.id ? 'selected' : ''}`}
-                              onClick={() => handleClientSelect(client)}
-                            >
-                              <div className="invoice-create__client-avatar">
-                                {client.nom?.charAt(0).toUpperCase()}
-                              </div>
-                              <div className="invoice-create__client-info">
-                                <span className="invoice-create__client-name">
-                                  {client.nom} {client.prenom}
-                                </span>
-                                <span className="invoice-create__client-detail">
-                                  {client.societe || client.email}
-                                </span>
-                              </div>
-                              {selectedClient?.id === client.id && (
-                                <Check size={16} className="invoice-create__client-check" />
-                              )}
-                            </div>
-                          ))
-                        ) : (
-                          <div className="invoice-create__no-clients">
-                            <AlertCircle size={20} />
-                            <span>Aucun client trouvé</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Selected Client Card */}
-                {selectedClient && (
+                {!selectedClient ? (
+                  <button
+                    type="button"
+                    className="invoice-create__select-btn invoice-create__select-client-btn"
+                    onClick={() => setClientModalOpen(true)}
+                  >
+                    <Users size={20} />
+                    <span>Sélectionner un client</span>
+                  </button>
+                ) : (
                   <div className="invoice-create__selected-client">
                     <div className="invoice-create__selected-client-header">
                       <div className="invoice-create__selected-client-avatar">
                         {selectedClient.nom?.charAt(0).toUpperCase()}
                       </div>
-                      <div>
-                        <h3>{selectedClient.nom} {selectedClient.prenom}</h3>
+                      <div className="invoice-create__selected-client-info">
+                        <h3>{selectedClient.nom} {selectedClient.prenom || ''}</h3>
                         {selectedClient.societe && (
                           <span className="invoice-create__company">
                             <Building2 size={14} />
@@ -450,6 +352,14 @@ const InvoiceCreate = () => {
                           </span>
                         )}
                       </div>
+                      <button
+                        type="button"
+                        className="invoice-create__change-btn"
+                        onClick={clearClientSelection}
+                        title="Changer de client"
+                      >
+                        <X size={16} />
+                      </button>
                     </div>
                     <div className="invoice-create__selected-client-details">
                       {selectedClient.email && (
@@ -505,35 +415,47 @@ const InvoiceCreate = () => {
                       value={formData.due_date}
                       onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
                       className="invoice-create__input"
-                      placeholder="30 jours après facturation"
                     />
                   </div>
                 </div>
               </div>
             </Card>
 
-            {/* Line Items */}
+            {/* Line Items - Avec bouton de sélection d'articles */}
             <Card className="invoice-create__card invoice-create__items-card">
               <div className="invoice-create__card-header">
                 <Package size={20} />
                 <h2>Articles</h2>
-                <Button 
-                  type="button"
-                  variant="gold" 
-                  size="sm"
-                  leftIcon={<Plus size={16} />}
-                  onClick={addItem}
-                  className="invoice-create__add-item-btn"
-                >
-                  Ajouter
-                </Button>
+                <div className="invoice-create__item-buttons">
+                  <Button 
+                    type="button"
+                    variant="secondary" 
+                    size="sm"
+                    leftIcon={<Plus size={16} />}
+                    onClick={addCustomItem}
+                  >
+                    Article libre
+                  </Button>
+                  <Button 
+                    type="button"
+                    variant="gold" 
+                    size="sm"
+                    leftIcon={<ShoppingBag size={16} />}
+                    onClick={() => {
+                      setSelectedProduct(null);
+                      setProductSearchTerm('');
+                      setProductModalOpen(true);
+                    }}
+                  >
+                    Sélectionner un produit
+                  </Button>
+                </div>
               </div>
 
               <div className="invoice-create__items-table-wrapper">
                 <table className="invoice-create__items-table">
                   <thead>
                     <tr>
-                      <th className="col-product">Produit</th>
                       <th className="col-description">Description</th>
                       <th className="col-quantity">Qté</th>
                       <th className="col-price">Prix HT</th>
@@ -544,19 +466,7 @@ const InvoiceCreate = () => {
                   </thead>
                   <tbody>
                     {items.map((item, index) => (
-                      <tr key={index} className={index % 2 === 1 ? 'zebra' : ''}>
-                        <td className="col-product">
-                          <select
-                            value={item.product_id}
-                            onChange={(e) => handleItemChange(index, 'product_id', e.target.value)}
-                            className="invoice-create__select"
-                          >
-                            <option value="">Sélectionner...</option>
-                            {products.map(p => (
-                              <option key={p.id} value={p.id}>{p.nom}</option>
-                            ))}
-                          </select>
-                        </td>
+                      <tr key={item.id}>
                         <td className="col-description">
                           <input
                             type="text"
@@ -599,7 +509,7 @@ const InvoiceCreate = () => {
                               step="0.1"
                               min="0"
                               max="100"
-                              className="invoice-create__input invoice-create__input--number invoice-create__input--tva"
+                              className="invoice-create__input invoice-create__input--number"
                             />
                             <span className="invoice-create__suffix">%</span>
                           </div>
@@ -625,19 +535,28 @@ const InvoiceCreate = () => {
                 </table>
               </div>
 
-              {/* Empty state */}
               {items.length === 0 && (
                 <div className="invoice-create__empty-items">
                   <Package size={48} strokeWidth={1} />
                   <p>Aucun article ajouté</p>
-                  <Button 
-                    type="button"
-                    variant="gold" 
-                    leftIcon={<Plus />}
-                    onClick={addItem}
-                  >
-                    Ajouter un article
-                  </Button>
+                  <div className="invoice-create__empty-actions">
+                    <Button 
+                      type="button"
+                      variant="secondary" 
+                      leftIcon={<Plus />}
+                      onClick={addCustomItem}
+                    >
+                      Ajouter un article libre
+                    </Button>
+                    <Button 
+                      type="button"
+                      variant="gold" 
+                      leftIcon={<ShoppingBag />}
+                      onClick={() => setProductModalOpen(true)}
+                    >
+                      Sélectionner un produit
+                    </Button>
+                  </div>
                 </div>
               )}
             </Card>
@@ -669,18 +588,12 @@ const InvoiceCreate = () => {
               <div className="invoice-create__totals">
                 <div className="invoice-create__total-row">
                   <span>Sous-total HT</span>
-                  <span className="invoice-create__amount">
-                    {formatCurrency(calculateSubtotal())}
-                  </span>
+                  <span className="invoice-create__amount">{formatCurrency(calculateSubtotal())}</span>
                 </div>
-                
                 <div className="invoice-create__total-row">
                   <span>TVA</span>
-                  <span className="invoice-create__amount">
-                    {formatCurrency(calculateTotalTva())}
-                  </span>
+                  <span className="invoice-create__amount">{formatCurrency(calculateTotalTva())}</span>
                 </div>
-                
                 <div className="invoice-create__total-row invoice-create__discount-row">
                   <div className="invoice-create__discount-label">
                     <Percent size={14} />
@@ -700,9 +613,7 @@ const InvoiceCreate = () => {
                     - {formatCurrency(calculateDiscountAmount())}
                   </span>
                 </div>
-
                 <div className="invoice-create__total-divider"></div>
-
                 <div className="invoice-create__total-row invoice-create__grand-total">
                   <span>Total TTC</span>
                   <span className="invoice-create__amount invoice-create__amount--grand">
@@ -711,31 +622,16 @@ const InvoiceCreate = () => {
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="invoice-create__actions">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  fullWidth
-                  leftIcon={<Save />}
-                  onClick={(e) => handleSubmit(e, true)}
-                  loading={submitting}
-                >
+                <Button type="button" variant="secondary" fullWidth leftIcon={<Save />} onClick={(e) => handleSubmit(e, true)} loading={submitting}>
                   Enregistrer brouillon
                 </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  fullWidth
-                  leftIcon={<Send />}
-                  loading={submitting}
-                >
+                <Button type="submit" variant="primary" fullWidth leftIcon={<Send />} loading={submitting}>
                   {isEditMode ? 'Mettre à jour' : 'Créer la facture'}
                 </Button>
               </div>
             </Card>
 
-            {/* Quick Info */}
             <div className="invoice-create__quick-info">
               <div className="invoice-create__info-item">
                 <span className="invoice-create__info-label">Articles</span>
@@ -743,44 +639,197 @@ const InvoiceCreate = () => {
               </div>
               <div className="invoice-create__info-item">
                 <span className="invoice-create__info-label">Client</span>
-                <span className="invoice-create__info-value">
-                  {selectedClient ? selectedClient.nom : '—'}
-                </span>
+                <span className="invoice-create__info-value">{selectedClient ? selectedClient.nom : '—'}</span>
               </div>
             </div>
           </aside>
         </div>
       </form>
 
-      {/* Preview Modal */}
+      {/* Client Selection Modal */}
       <Modal
-        isOpen={previewOpen}
-        onClose={() => setPreviewOpen(false)}
-        title="Aperçu de la facture"
+        isOpen={clientModalOpen}
+        onClose={() => {
+          setClientModalOpen(false);
+          setClientSearchTerm('');
+        }}
+        title="Sélectionner un client"
         size="lg"
       >
+        <Modal.Body>
+          <div className="client-modal-content">
+            <div className="client-modal-search">
+              <div className="invoice-create__search-input-wrapper">
+                <Search size={18} className="invoice-create__search-icon" />
+                <input
+                  type="text"
+                  className="invoice-create__search-input"
+                  placeholder="Rechercher par nom, société ou email..."
+                  value={clientSearchTerm}
+                  onChange={(e) => setClientSearchTerm(e.target.value)}
+                  autoFocus
+                />
+                {clientSearchTerm && (
+                  <button 
+                    type="button" 
+                    className="invoice-create__search-clear"
+                    onClick={() => setClientSearchTerm('')}
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="client-modal-list">
+              {filteredClients.length > 0 ? (
+                filteredClients.map(client => (
+                  <div
+                    key={client.id}
+                    className="client-modal-item"
+                    onClick={() => handleClientSelect(client)}
+                  >
+                    <div className="client-modal-avatar">
+                      {client.nom?.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="client-modal-info">
+                      <div className="client-modal-name">
+                        {client.nom} {client.prenom || ''}
+                      </div>
+                      <div className="client-modal-details">
+                        {client.societe && <span className="client-societe">{client.societe}</span>}
+                        {client.email && <span className="client-email">{client.email}</span>}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="client-modal-empty">
+                  <AlertCircle size={32} />
+                  <p>Aucun client trouvé</p>
+                  <Button variant="gold" onClick={() => navigate('/clients/new')}>
+                    <UserPlus size={16} />
+                    Créer un client
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="ghost" onClick={() => setClientModalOpen(false)}>
+            Annuler
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Product Selection Modal */}
+      <Modal
+        isOpen={productModalOpen}
+        onClose={() => {
+          setProductModalOpen(false);
+          setSelectedProduct(null);
+          setProductSearchTerm('');
+        }}
+        title="Sélectionner un produit"
+        size="lg"
+      >
+        <Modal.Body>
+          <div className="product-modal-content">
+            <div className="product-modal-search">
+              <div className="invoice-create__search-input-wrapper">
+                <Search size={18} className="invoice-create__search-icon" />
+                <input
+                  type="text"
+                  className="invoice-create__search-input"
+                  placeholder="Rechercher un produit par nom ou référence..."
+                  value={productSearchTerm}
+                  onChange={(e) => setProductSearchTerm(e.target.value)}
+                  autoFocus
+                />
+                {productSearchTerm && (
+                  <button 
+                    type="button" 
+                    className="invoice-create__search-clear"
+                    onClick={() => setProductSearchTerm('')}
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="product-modal-list">
+              {filteredProducts.length > 0 ? (
+                filteredProducts.map(product => (
+                  <div
+                    key={product.id}
+                    className={`product-modal-item ${selectedProduct?.id === product.id ? 'selected' : ''}`}
+                    onClick={() => handleProductSelect(product)}
+                  >
+                    <div className="product-modal-info">
+                      <div className="product-modal-name">{product.nom}</div>
+                      <div className="product-modal-details">
+                        {product.reference && <span className="product-ref">Réf: {product.reference}</span>}
+                        {product.stock !== undefined && (
+                          <span className={`product-stock ${product.stock <= 5 ? 'low-stock' : ''}`}>
+                            Stock: {product.stock}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="product-modal-price">
+                      {formatCurrency(product.prix)}
+                    </div>
+                    {selectedProduct?.id === product.id && (
+                      <Check size={20} className="product-modal-check" />
+                    )}
+                  </div>
+                ))
+              ) : (
+                <div className="product-modal-empty">
+                  <Package size={32} />
+                  <p>Aucun produit trouvé</p>
+                  <Button variant="gold" onClick={() => navigate('/products/new')}>
+                    <Plus size={16} />
+                    Créer un produit
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="product-modal-footer">
+            <Button variant="ghost" onClick={() => setProductModalOpen(false)}>
+              Annuler
+            </Button>
+            <Button 
+              variant="gold" 
+              onClick={addProductToInvoice}
+              disabled={!selectedProduct}
+              leftIcon={<Plus />}
+            >
+              Ajouter à la facture
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Preview Modal */}
+      <Modal isOpen={previewOpen} onClose={() => setPreviewOpen(false)} title="Aperçu de la facture" size="lg">
         <Modal.Body>
           <div className="invoice-preview">
             <div className="invoice-preview__header">
               <div className="invoice-preview__company">
                 <h2>FACTURE</h2>
-                <p className="invoice-preview__date">
-                  Date: {formData.invoice_date ? new Date(formData.invoice_date).toLocaleDateString('fr-FR') : '—'}
-                </p>
-                {formData.due_date && (
-                  <p className="invoice-preview__due">
-                    Échéance: {new Date(formData.due_date).toLocaleDateString('fr-FR')}
-                  </p>
-                )}
+                <p className="invoice-preview__date">Date: {formData.invoice_date ? new Date(formData.invoice_date).toLocaleDateString('fr-FR') : '—'}</p>
+                {formData.due_date && <p className="invoice-preview__due">Échéance: {new Date(formData.due_date).toLocaleDateString('fr-FR')}</p>}
               </div>
             </div>
 
             {selectedClient && (
               <div className="invoice-preview__client">
                 <h3>Facturé à</h3>
-                <p className="invoice-preview__client-name">
-                  {selectedClient.nom} {selectedClient.prenom}
-                </p>
+                <p className="invoice-preview__client-name">{selectedClient.nom} {selectedClient.prenom || ''}</p>
                 {selectedClient.societe && <p>{selectedClient.societe}</p>}
                 {selectedClient.adresse && <p>{selectedClient.adresse}</p>}
                 {selectedClient.email && <p>{selectedClient.email}</p>}
@@ -798,8 +847,8 @@ const InvoiceCreate = () => {
                 </tr>
               </thead>
               <tbody>
-                {items.filter(item => item.description).map((item, index) => (
-                  <tr key={index}>
+                {items.map((item, idx) => (
+                  <tr key={idx}>
                     <td>{item.description}</td>
                     <td className="text-center">{item.quantity}</td>
                     <td className="text-right">{formatCurrency(item.price)}</td>
@@ -811,44 +860,21 @@ const InvoiceCreate = () => {
             </table>
 
             <div className="invoice-preview__totals">
-              <div className="invoice-preview__total-row">
-                <span>Sous-total HT</span>
-                <span>{formatCurrency(calculateSubtotal())}</span>
-              </div>
-              <div className="invoice-preview__total-row">
-                <span>TVA</span>
-                <span>{formatCurrency(calculateTotalTva())}</span>
-              </div>
-              {formData.discount > 0 && (
-                <div className="invoice-preview__total-row discount">
-                  <span>Remise ({formData.discount}%)</span>
-                  <span>- {formatCurrency(calculateDiscountAmount())}</span>
-                </div>
-              )}
-              <div className="invoice-preview__total-row grand">
-                <span>Total TTC</span>
-                <span>{formatCurrency(calculateTotal())}</span>
-              </div>
+              <div className="invoice-preview__total-row"><span>Sous-total HT</span><span>{formatCurrency(calculateSubtotal())}</span></div>
+              <div className="invoice-preview__total-row"><span>TVA</span><span>{formatCurrency(calculateTotalTva())}</span></div>
+              {formData.discount > 0 && <div className="invoice-preview__total-row discount"><span>Remise ({formData.discount}%)</span><span>- {formatCurrency(calculateDiscountAmount())}</span></div>}
+              <div className="invoice-preview__total-row grand"><span>Total TTC</span><span>{formatCurrency(calculateTotal())}</span></div>
             </div>
 
             {formData.notes && (
-              <div className="invoice-preview__notes">
-                <h4>Notes</h4>
-                <p>{formData.notes}</p>
-              </div>
+              <div className="invoice-preview__notes"><h4>Notes</h4><p>{formData.notes}</p></div>
             )}
           </div>
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="ghost" onClick={() => setPreviewOpen(false)}>
-            Fermer
-          </Button>
-          <Button variant="secondary" leftIcon={<Printer />}>
-            Imprimer
-          </Button>
-          <Button variant="primary" leftIcon={<FileDown />}>
-            Télécharger PDF
-          </Button>
+          <Button variant="ghost" onClick={() => setPreviewOpen(false)}>Fermer</Button>
+          <Button variant="secondary" leftIcon={<Printer />}>Imprimer</Button>
+          <Button variant="primary" leftIcon={<FileDown />}>Télécharger PDF</Button>
         </Modal.Footer>
       </Modal>
     </div>

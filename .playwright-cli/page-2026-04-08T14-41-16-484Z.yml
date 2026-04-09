@@ -1,0 +1,99 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - img [ref=e7]
+      - generic [ref=e10]: MiniERP
+    - link "A Admin Administrateur" [ref=e11] [cursor=pointer]:
+      - /url: /profile
+      - generic [ref=e12]: A
+      - generic [ref=e13]:
+        - paragraph [ref=e14]: Admin
+        - paragraph [ref=e15]: Administrateur
+    - navigation [ref=e16]:
+      - link "Tableau de bord" [ref=e18] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e20]
+        - generic [ref=e25]: Tableau de bord
+      - link "Mon Entreprise" [ref=e27] [cursor=pointer]:
+        - /url: /mon-entreprise
+        - img [ref=e29]
+        - generic [ref=e33]: Mon Entreprise
+      - generic [ref=e35] [cursor=pointer]:
+        - img [ref=e37]
+        - generic [ref=e39]: Gestion
+        - img [ref=e41]
+      - generic [ref=e44] [cursor=pointer]:
+        - img [ref=e46]
+        - generic [ref=e49]: Facturation
+        - img [ref=e51]
+      - link "Utilisateurs" [ref=e54] [cursor=pointer]:
+        - /url: /users
+        - img [ref=e56]
+        - generic [ref=e59]: Utilisateurs
+      - link "Journal d'audit" [ref=e61] [cursor=pointer]:
+        - /url: /audit
+        - img [ref=e63]
+        - generic [ref=e66]: Journal d'audit
+    - generic [ref=e68] [cursor=pointer]:
+      - img [ref=e70]
+      - generic [ref=e73]: Déconnexion
+  - generic [ref=e74]:
+    - navigation [ref=e75]:
+      - generic [ref=e77]:
+        - generic [ref=e78]: Bienvenue sur Mini ERP
+        - generic [ref=e79]: Admin
+      - generic [ref=e80]:
+        - generic [ref=e81]:
+          - generic [ref=e82]: 8 avril 2026
+          - generic [ref=e83]: 15:41
+        - generic [ref=e86]:
+          - generic:
+            - img
+          - textbox "Rechercher clients, produits, factures..." [ref=e87]
+        - button "▼" [ref=e89] [cursor=pointer]:
+          - generic [ref=e90]: ▼
+        - button "Mode sombre" [ref=e91] [cursor=pointer]:
+          - img [ref=e92]
+        - button "2" [ref=e95] [cursor=pointer]:
+          - img [ref=e96]
+          - generic [ref=e99]: "2"
+        - button "A Admin" [ref=e101] [cursor=pointer]:
+          - generic [ref=e102]: A
+          - generic [ref=e103]: Admin
+          - img [ref=e104]
+    - main [ref=e106]:
+      - generic [ref=e107]:
+        - generic [ref=e108]:
+          - generic [ref=e109]:
+            - heading "Gestion des utilisateurs" [level=1] [ref=e110]
+            - paragraph [ref=e111]: Gérez les comptes de votre entreprise
+          - button "➕ Nouvel utilisateur" [ref=e112] [cursor=pointer]:
+            - generic [ref=e113]: ➕
+            - text: Nouvel utilisateur
+        - generic [ref=e115]:
+          - paragraph [ref=e116]: Aucun utilisateur trouvé
+          - button "Créer le premier utilisateur" [ref=e117]
+        - generic [ref=e118]:
+          - heading "🔐 Permissions par rôle" [level=3] [ref=e119]
+          - generic [ref=e120]:
+            - generic [ref=e121]:
+              - heading "Administrateur" [level=4] [ref=e122]
+              - list [ref=e123]:
+                - listitem [ref=e124]: ✅ Tout voir
+                - listitem [ref=e125]: ✅ Créer/Modifier/Supprimer tout
+                - listitem [ref=e126]: ✅ Gérer les utilisateurs
+                - listitem [ref=e127]: ✅ Changer les rôles
+            - generic [ref=e128]:
+              - heading "Manager" [level=4] [ref=e129]
+              - list [ref=e130]:
+                - listitem [ref=e131]: ✅ Tout voir
+                - listitem [ref=e132]: ✅ Créer/Modifier (sauf utilisateurs)
+                - listitem [ref=e133]: ❌ Supprimer
+                - listitem [ref=e134]: ❌ Gérer les utilisateurs
+            - generic [ref=e135]:
+              - heading "Commercial" [level=4] [ref=e136]
+              - list [ref=e137]:
+                - listitem [ref=e138]: ✅ Voir les données
+                - listitem [ref=e139]: ❌ Créer
+                - listitem [ref=e140]: ❌ Modifier
+                - listitem [ref=e141]: ❌ Supprimer

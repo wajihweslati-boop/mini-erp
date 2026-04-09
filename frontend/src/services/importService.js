@@ -28,7 +28,7 @@ export const importService = {
               societe: row.Société || row.societe
             };
             
-            const response = await api.post('/clients', clientData);
+            await api.post('/clients', clientData);
             results.success.push(clientData);
           } catch (error) {
             results.errors.push({ data: row, error: error.response?.data?.message });
@@ -65,7 +65,7 @@ export const importService = {
               reference: row.Référence || row.reference
             };
             
-            const response = await api.post('/products', productData);
+            await api.post('/products', productData);
             results.success.push(productData);
           } catch (error) {
             results.errors.push({ data: row, error: error.response?.data?.message });

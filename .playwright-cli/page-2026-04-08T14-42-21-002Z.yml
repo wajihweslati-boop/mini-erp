@@ -1,0 +1,113 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - img [ref=e7]
+      - generic [ref=e10]: MiniERP
+    - link "A Admin Administrateur" [ref=e11] [cursor=pointer]:
+      - /url: /profile
+      - generic [ref=e12]: A
+      - generic [ref=e13]:
+        - paragraph [ref=e14]: Admin
+        - paragraph [ref=e15]: Administrateur
+    - navigation [ref=e16]:
+      - link "Tableau de bord" [ref=e18] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e20]
+        - generic [ref=e25]: Tableau de bord
+      - link "Mon Entreprise" [ref=e27] [cursor=pointer]:
+        - /url: /mon-entreprise
+        - img [ref=e29]
+        - generic [ref=e33]: Mon Entreprise
+      - generic [ref=e35] [cursor=pointer]:
+        - img [ref=e37]
+        - generic [ref=e39]: Gestion
+        - img [ref=e41]
+      - generic [ref=e44] [cursor=pointer]:
+        - img [ref=e46]
+        - generic [ref=e49]: Facturation
+        - img [ref=e51]
+      - link "Utilisateurs" [ref=e54] [cursor=pointer]:
+        - /url: /users
+        - img [ref=e56]
+        - generic [ref=e59]: Utilisateurs
+      - link "Journal d'audit" [ref=e61] [cursor=pointer]:
+        - /url: /audit
+        - img [ref=e63]
+        - generic [ref=e66]: Journal d'audit
+    - generic [ref=e68] [cursor=pointer]:
+      - img [ref=e70]
+      - generic [ref=e73]: Déconnexion
+  - generic [ref=e74]:
+    - navigation [ref=e75]:
+      - generic [ref=e77]:
+        - generic [ref=e78]: Bienvenue sur Mini ERP
+        - generic [ref=e79]: Admin
+      - generic [ref=e80]:
+        - generic [ref=e81]:
+          - generic [ref=e82]: 8 avril 2026
+          - generic [ref=e83]: 15:42
+        - generic [ref=e86]:
+          - generic:
+            - img
+          - textbox "Rechercher clients, produits, factures..." [ref=e87]
+        - button "▼" [ref=e89] [cursor=pointer]:
+          - generic [ref=e90]: ▼
+        - button "Mode sombre" [ref=e91] [cursor=pointer]:
+          - img [ref=e92]
+        - button "2" [ref=e95] [cursor=pointer]:
+          - img [ref=e96]
+          - generic [ref=e99]: "2"
+        - button "A Admin" [ref=e101] [cursor=pointer]:
+          - generic [ref=e102]: A
+          - generic [ref=e103]: Admin
+          - img [ref=e104]
+    - main [ref=e106]:
+      - generic [ref=e107]:
+        - generic [ref=e108]:
+          - generic [ref=e109]:
+            - heading "Notifications" [level=1] [ref=e110]
+            - paragraph [ref=e111]: Gérez toutes vos notifications
+          - generic [ref=e112]:
+            - button "✓ Tout marquer lu" [ref=e113]
+            - button "🗑️ Supprimer tout" [ref=e114]
+        - generic [ref=e115]:
+          - generic [ref=e116]:
+            - generic [ref=e117]:
+              - heading "Filtres" [level=3] [ref=e118]
+              - button "Toutes 3" [ref=e119] [cursor=pointer]
+              - button "Non lues 2" [ref=e120] [cursor=pointer]
+              - button "Lues 1" [ref=e121] [cursor=pointer]
+            - generic [ref=e122]:
+              - heading "Catégories" [level=3] [ref=e123]
+              - button "📌 Toutes 3" [ref=e124] [cursor=pointer]
+              - button "📄 Factures 1" [ref=e125] [cursor=pointer]
+              - button "💰 Paiements 1" [ref=e126] [cursor=pointer]
+              - button "📦 Stock 1" [ref=e127] [cursor=pointer]
+          - generic [ref=e128]:
+            - generic [ref=e129]:
+              - generic [ref=e130]: 📄
+              - generic [ref=e131]:
+                - generic [ref=e132]:
+                  - generic [ref=e133]: Facture
+                  - generic [ref=e134]: Aujourd'hui à 15:42
+                - heading "Nouvelle facture créée" [level=4] [ref=e135]
+                - paragraph [ref=e136]: Facture FACT-2026-001 créée avec succès
+              - button "×" [ref=e138]
+            - generic [ref=e139]:
+              - generic [ref=e140]: 💰
+              - generic [ref=e141]:
+                - generic [ref=e142]:
+                  - generic [ref=e143]: Paiement
+                  - generic [ref=e144]: Hier à 15:42
+                - heading "Paiement reçu" [level=4] [ref=e145]
+                - paragraph [ref=e146]: Paiement de 1 250 € reçu
+              - button "×" [ref=e148]
+            - generic [ref=e149]:
+              - generic [ref=e150]: ⚠️
+              - generic [ref=e151]:
+                - generic [ref=e152]:
+                  - generic [ref=e153]: Stock
+                  - generic [ref=e154]: 6 avril 2026
+                - heading "Stock faible" [level=4] [ref=e155]
+                - paragraph [ref=e156]: "Produit XYZ : 5 unités restantes"
+              - button "×" [ref=e158]

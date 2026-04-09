@@ -50,7 +50,7 @@ export const searchService = {
   // Recherche avancée avec filtres
   advancedSearch: async (query, filters = {}) => {
     try {
-      const { type, status, dateFrom, dateTo } = filters;
+      const { type, status } = filters;
       const results = await searchService.globalSearch(query);
       
       let filtered = { ...results };

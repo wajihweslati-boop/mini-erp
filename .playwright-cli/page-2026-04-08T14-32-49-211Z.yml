@@ -1,0 +1,166 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - img [ref=e7]
+      - generic [ref=e10]: MiniERP
+    - link "A Admin Administrateur" [ref=e11] [cursor=pointer]:
+      - /url: /profile
+      - generic [ref=e12]: A
+      - generic [ref=e13]:
+        - paragraph [ref=e14]: Admin
+        - paragraph [ref=e15]: Administrateur
+    - navigation [ref=e16]:
+      - link "Tableau de bord" [ref=e18] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e20]
+        - generic [ref=e25]: Tableau de bord
+      - link "Mon Entreprise" [ref=e27] [cursor=pointer]:
+        - /url: /mon-entreprise
+        - img [ref=e29]
+        - generic [ref=e33]: Mon Entreprise
+      - generic [ref=e35] [cursor=pointer]:
+        - img [ref=e37]
+        - generic [ref=e39]: Gestion
+        - img [ref=e41]
+      - generic [ref=e44] [cursor=pointer]:
+        - img [ref=e46]
+        - generic [ref=e49]: Facturation
+        - img [ref=e51]
+      - link "Utilisateurs" [ref=e54] [cursor=pointer]:
+        - /url: /users
+        - img [ref=e56]
+        - generic [ref=e59]: Utilisateurs
+      - link "Journal d'audit" [ref=e61] [cursor=pointer]:
+        - /url: /audit
+        - img [ref=e63]
+        - generic [ref=e66]: Journal d'audit
+    - generic [ref=e68] [cursor=pointer]:
+      - img [ref=e70]
+      - generic [ref=e73]: Déconnexion
+  - generic [ref=e74]:
+    - navigation [ref=e75]:
+      - generic [ref=e77]:
+        - generic [ref=e78]: Bienvenue sur Mini ERP
+        - generic [ref=e79]: Admin
+      - generic [ref=e80]:
+        - generic [ref=e81]:
+          - generic [ref=e82]: 8 avril 2026
+          - generic [ref=e83]: 15:32
+        - generic [ref=e86]:
+          - generic:
+            - img
+          - textbox "Rechercher clients, produits, factures..." [ref=e87]
+        - button "▼" [ref=e89] [cursor=pointer]:
+          - generic [ref=e90]: ▼
+        - button "Mode sombre" [ref=e91] [cursor=pointer]:
+          - img [ref=e92]
+        - button "2" [ref=e95] [cursor=pointer]:
+          - img [ref=e96]
+          - generic [ref=e99]: "2"
+        - button "A Admin" [ref=e101] [cursor=pointer]:
+          - generic [ref=e102]: A
+          - generic [ref=e103]: Admin
+          - img [ref=e104]
+    - main [ref=e106]:
+      - generic [ref=e107]:
+        - generic [ref=e108]:
+          - generic [ref=e109]: Erreur de chargement des données
+          - button "×" [ref=e110] [cursor=pointer]
+        - generic [ref=e111]:
+          - generic [ref=e112]:
+            - heading "Tableau de bord exécutif" [level=1] [ref=e113]
+            - paragraph [ref=e114]: Vue d'ensemble de la performance de l'entreprise
+          - generic [ref=e115]:
+            - button "Semaine" [ref=e116] [cursor=pointer]
+            - button "Mois" [ref=e117] [cursor=pointer]
+            - button "Année" [ref=e118] [cursor=pointer]
+        - generic [ref=e119]:
+          - generic [ref=e120]:
+            - img [ref=e122]
+            - generic [ref=e125]:
+              - generic [ref=e126]: Chiffre d'affaires
+              - generic [ref=e127]: 0 €
+              - generic [ref=e128]:
+                - img [ref=e129]
+                - text: +15.8% vs mois dernier
+          - generic [ref=e132]:
+            - img [ref=e134]
+            - generic [ref=e139]:
+              - generic [ref=e140]: Clients actifs
+              - generic [ref=e141]: "0"
+              - generic [ref=e142]:
+                - img [ref=e143]
+                - text: +12 nouveaux ce mois
+          - generic [ref=e145]:
+            - img [ref=e147]
+            - generic [ref=e150]:
+              - generic [ref=e151]: Factures émises
+              - generic [ref=e152]: "0"
+              - generic [ref=e153]:
+                - img [ref=e154]
+                - text: 0 payées
+          - generic [ref=e157]:
+            - img [ref=e159]
+            - generic [ref=e161]:
+              - generic [ref=e162]: Satisfaction client
+              - generic [ref=e163]: 4.2/5
+              - generic [ref=e164]:
+                - img [ref=e165]
+                - text: "+0.3"
+        - generic [ref=e168]:
+          - generic [ref=e169]:
+            - generic [ref=e170]:
+              - heading "Évolution du chiffre d'affaires" [level=3] [ref=e171]:
+                - img [ref=e172]
+                - text: Évolution du chiffre d'affaires
+              - generic [ref=e175]:
+                - generic [ref=e176]: "2024"
+                - generic [ref=e178]: "2023"
+            - img [ref=e181]
+          - generic [ref=e182]:
+            - heading "Performance mensuelle" [level=3] [ref=e184]:
+              - img [ref=e185]
+              - text: Performance mensuelle
+            - img [ref=e190]
+          - generic [ref=e191]:
+            - heading "Top produits" [level=3] [ref=e193]:
+              - img [ref=e194]
+              - text: Top produits
+            - img [ref=e201]
+          - generic [ref=e202]:
+            - heading "Répartition des clients" [level=3] [ref=e204]:
+              - img [ref=e205]
+              - text: Répartition des clients
+            - img [ref=e209]
+            - generic [ref=e211]: "Total: 0 clients"
+          - generic [ref=e212]:
+            - heading "Statut des factures" [level=3] [ref=e214]:
+              - img [ref=e215]
+              - text: Statut des factures
+            - img [ref=e219]
+          - generic [ref=e220]:
+            - heading "Performance par catégorie" [level=3] [ref=e222]:
+              - img [ref=e223]
+              - text: Performance par catégorie
+            - img [ref=e226]
+        - generic [ref=e227]:
+          - generic [ref=e228]:
+            - img [ref=e230]
+            - generic [ref=e233]:
+              - generic [ref=e234]: Taux de conversion
+              - generic [ref=e235]: 68.5%
+          - generic [ref=e238]:
+            - img [ref=e240]
+            - generic [ref=e243]:
+              - generic [ref=e244]: Panier moyen
+              - generic [ref=e245]: NaN €
+          - generic [ref=e246]:
+            - img [ref=e248]
+            - generic [ref=e251]:
+              - generic [ref=e252]: Croissance annuelle
+              - generic [ref=e253]: +15.8%
+          - generic [ref=e254]:
+            - img [ref=e256]
+            - generic [ref=e259]:
+              - generic [ref=e260]: Taux de recouvrement
+              - generic [ref=e261]: NaN%

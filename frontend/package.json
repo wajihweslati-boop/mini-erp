@@ -3,37 +3,32 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@babel/runtime": "^7.29.2",
     "@stripe/react-stripe-js": "^6.1.0",
     "@stripe/stripe-js": "^9.0.1",
     "axios": "^1.13.5",
     "bootstrap": "^5.3.8",
     "chart.js": "^4.5.1",
-    "i18next": "^26.0.3",
-    "i18next-browser-languagedetector": "^8.2.1",
+    "i18next": "^23.11.5",
+    "i18next-browser-languagedetector": "^7.2.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.7",
     "lucide-react": "^1.7.0",
     "react": "^19.2.4",
     "react-chartjs-2": "^5.3.1",
     "react-dom": "^19.2.4",
-    "react-i18next": "^17.0.2",
+    "react-i18next": "^14.1.2",
     "react-icons": "^5.6.0",
     "react-router-dom": "^7.13.1",
-    "react-scripts": "^5.0.1",
     "socket.io-client": "^4.8.3",
     "web-vitals": "^2.1.4",
     "xlsx": "^0.18.5"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app"
-    ]
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 3000"
   },
   "browserslist": {
     "production": [
@@ -48,6 +43,8 @@
     ]
   },
   "devDependencies": {
-    "typescript": "^4.9.5"
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^4.9.5",
+    "vite": "^6.3.0"
   }
 }

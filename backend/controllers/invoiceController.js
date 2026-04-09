@@ -7,6 +7,7 @@ const Product = require('../models/productModel');
 const { sendInvoiceEmail } = require('../services/emailService');
 const PDFDocument = require('pdfkit');
 const NotificationService = require('../services/notificationService');
+const LOW_STOCK_THRESHOLD = 5;
 
 // ========== Fonction utilitaire pour générer un numéro de facture unique ==========
 const generateInvoiceNumber = async (companyId) => {
@@ -227,6 +228,7 @@ exports.createInvoice = async (req, res) => {
     });
     
     // Créer les lignes de facture
+    const lowStockProducts = new Map();
     for (const item of items) {
       await InvoiceItem.create({
         invoice_id: invoice.id,
@@ -238,35 +240,58 @@ exports.createInvoice = async (req, res) => {
       });
       
       if (item.product_id) {
-        await Product.updateStock(item.product_id, item.quantity, req.user.companyId);
+        const product = await Product.getById(item.product_id, req.user.companyId);
+        if (!product) {
+          throw new Error(`Produit introuvable (ID: ${item.product_id})`);
+        }
+
+        const currentStock = Number(product.stock || 0);
+        const quantityToDeduct = Number(item.quantity || 0);
+        const updatedStock = currentStock - quantityToDeduct;
+
+        if (updatedStock < 0) {
+          throw new Error(`Stock insuffisant pour le produit ${product.nom}`);
+        }
+
+        await Product.updateStock(item.product_id, updatedStock, req.user.companyId);
+
+        if (updatedStock <= LOW_STOCK_THRESHOLD) {
+          lowStockProducts.set(product.id, {
+            id: product.id,
+            nom: product.nom,
+            stock: updatedStock
+          });
+        }
       }
     }
     
-    // ========== NOTIFICATION TEMPS RÉEL ==========
-    const io = req.app.get('io');
-    const notificationService = new NotificationService(io);
-    
-    // Notifier l'utilisateur qui a créé la facture
-    await notificationService.sendNotification(
-      req.user.id,
-      'invoice',
-      'Nouvelle facture créée',
-      `La facture ${invoiceNumber} a été créée avec succès. Montant: ${amount.toFixed(2)} €`,
-      { invoiceId: invoice.id, invoiceNumber, amount, clientName: `${client.nom} ${client.prenom}` }
-    );
-    
-    // Notifier tous les admins (optionnel)
-    const [admins] = await db.query('SELECT id FROM users WHERE role = "admin" AND companyId = ?', [req.user.companyId]);
-    for (const admin of admins) {
-      if (admin.id !== req.user.id) {
-        await notificationService.sendNotification(
-          admin.id,
-          'invoice',
-          'Nouvelle facture créée',
-          `${req.user.name} a créé la facture ${invoiceNumber} pour ${client.nom} ${client.prenom}`,
-          { invoiceId: invoice.id, invoiceNumber, createdBy: req.user.id, clientName: `${client.nom} ${client.prenom}` }
-        );
+    try {
+      const io = req.app.get('io');
+      const notificationService = new NotificationService(io);
+      const clientName = `${client.nom || ''} ${client.prenom || ''}`.trim() || client.nom || 'Client';
+
+      await notificationService.notifyInvoiceCreated({
+        companyId: req.user.companyId,
+        creatorId: req.user.id,
+        creatorName: req.user.name || 'Un utilisateur',
+        invoiceId: invoice.id,
+        invoiceNumber,
+        amount,
+        clientName
+      });
+
+      for (const product of lowStockProducts.values()) {
+        await notificationService.notifyLowStock({
+          companyId: req.user.companyId,
+          productId: product.id,
+          productName: product.nom,
+          currentStock: product.stock,
+          threshold: LOW_STOCK_THRESHOLD,
+          triggeredBy: req.user.id
+        });
       }
+    } catch (notifyError) {
+      console.error('Erreur notifications createInvoice:', notifyError.message);
     }
     
     res.status(201).json({ 
@@ -309,6 +334,27 @@ exports.updateInvoiceStatus = async (req, res) => {
         paid_at: new Date(),
         paid_by: req.user.id
       }, req.user.companyId);
+
+      try {
+        const io = req.app.get('io');
+        const notificationService = new NotificationService(io);
+        const [clientRows] = await db.query(
+          'SELECT user_id FROM clients WHERE id = ?',
+          [invoice.client_id]
+        );
+
+        await notificationService.notifyInvoicePaid({
+          companyId: req.user.companyId,
+          actorId: req.user.id,
+          actorName: req.user.name || 'Un utilisateur',
+          invoiceId: invoice.id,
+          invoiceNumber: invoice.invoice_number,
+          amount: Number(invoice.amount || 0),
+          clientUserId: clientRows[0]?.user_id || null
+        });
+      } catch (notifyError) {
+        console.error('Erreur notifications updateInvoiceStatus:', notifyError.message);
+      }
     } else {
       await Invoice.update(req.params.id, { status }, req.user.companyId);
     }
@@ -484,32 +530,25 @@ exports.markAsPaid = async (req, res) => {
        JSON.stringify({ status: 'paid', paymentIntentId }), req.ip]
     );
 
-    // ========== NOTIFICATION TEMPS RÉEL ==========
-    const io = req.app.get('io');
-    const notificationService = new NotificationService(io);
-    
-    // Notifier l'utilisateur qui a marqué la facture comme payée
-    await notificationService.sendNotification(
-      req.user.id,
-      'payment',
-      'Paiement reçu',
-      `La facture ${invoice.invoice_number} a été marquée comme payée. Montant: ${invoice.amount.toFixed(2)} €`,
-      { invoiceId: id, invoiceNumber: invoice.invoice_number, amount: invoice.amount }
-    );
-    
-    // Notifier le client si on a son user_id (optionnel)
-    const [client] = await db.query(
-      'SELECT user_id FROM clients WHERE id = ?',
-      [invoice.client_id]
-    );
-    if (client[0]?.user_id) {
-      await notificationService.sendNotification(
-        client[0].user_id,
-        'payment',
-        'Paiement confirmé',
-        `Votre paiement de ${invoice.amount.toFixed(2)} € pour la facture ${invoice.invoice_number} a été confirmé.`,
-        { invoiceId: id, invoiceNumber: invoice.invoice_number, amount: invoice.amount }
+    try {
+      const io = req.app.get('io');
+      const notificationService = new NotificationService(io);
+      const [clientRows] = await db.query(
+        'SELECT user_id FROM clients WHERE id = ?',
+        [invoice.client_id]
       );
+
+      await notificationService.notifyInvoicePaid({
+        companyId: req.user.companyId,
+        actorId: req.user.id,
+        actorName: req.user.name || 'Un utilisateur',
+        invoiceId: Number(id),
+        invoiceNumber: invoice.invoice_number,
+        amount: Number(invoice.amount || 0),
+        clientUserId: clientRows[0]?.user_id || null
+      });
+    } catch (notifyError) {
+      console.error('Erreur notifications markAsPaid:', notifyError.message);
     }
 
     res.json({ 
