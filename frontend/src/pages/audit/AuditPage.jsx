@@ -18,7 +18,9 @@ const AuditPage = () => {
     setLoading(true);
     try {
       const res = await auditService.getLogs(activeFilters);
-      setLogs(Array.isArray(res.data) ? res.data : (res.data ? [res.data] : []));
+      // res.data is the API response object with { success: true, data: logs }
+      const logsArray = res.data && Array.isArray(res.data) ? res.data : [];
+      setLogs(logsArray);
     } catch (error) {
       console.error('Erreur chargement logs:', error);
       setLogs([]);
@@ -29,7 +31,7 @@ const AuditPage = () => {
 
   useEffect(() => {
     loadLogs(DEFAULT_FILTERS);
-  }, [loadLogs]);
+  }, []);
 
   const handleFilterChange = (e) => {
     setFilters({ ...filters, [e.target.name]: e.target.value });
