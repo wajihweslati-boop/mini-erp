@@ -373,4 +373,41 @@ CREATE TABLE IF NOT EXISTS subscription_invoices (
   INDEX idx_subscription (subscription_id)
 );
 
+-- ============================================
+-- TABLE: vat_rates (Smart VAT by Country)
+-- ============================================
+CREATE TABLE IF NOT EXISTS vat_rates (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  country_code VARCHAR(2) NOT NULL UNIQUE,
+  country_name VARCHAR(100) NOT NULL,
+  standard_rate DECIMAL(5,2) NOT NULL,
+  reduced_rate DECIMAL(5,2),
+  super_reduced_rate DECIMAL(5,2),
+  active BOOLEAN DEFAULT TRUE,
+  notes TEXT,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_country (country_code)
+);
+
+-- Insert VAT rates for common countries
+INSERT INTO vat_rates (country_code, country_name, standard_rate, reduced_rate, super_reduced_rate, notes)
+VALUES 
+('TN', 'Tunisie', 19.00, 13.00, 6.00, 'Tunisia standard VAT'),
+('FR', 'France', 20.00, 10.00, 5.50, 'France standard VAT'),
+('DE', 'Germany', 19.00, 7.00, NULL, 'Germany standard VAT'),
+('IT', 'Italy', 22.00, 10.00, 5.00, 'Italy standard VAT'),
+('ES', 'Spain', 21.00, 10.00, 4.00, 'Spain standard VAT'),
+('BE', 'Belgium', 21.00, 12.00, 6.00, 'Belgium standard VAT'),
+('NL', 'Netherlands', 21.00, 9.00, NULL, 'Netherlands standard VAT'),
+('GB', 'United Kingdom', 20.00, 5.00, NULL, 'UK standard VAT'),
+('SE', 'Sweden', 25.00, 12.00, 6.00, 'Sweden standard VAT'),
+('AT', 'Austria', 20.00, 10.00, NULL, 'Austria standard VAT'),
+('CH', 'Switzerland', 8.10, 2.50, NULL, 'Switzerland standard VAT'),
+('US', 'United States', 0.00, NULL, NULL, 'US - varies by state'),
+('CA', 'Canada', 5.00, NULL, NULL, 'Canada GST standard'),
+('AU', 'Australia', 10.00, NULL, NULL, 'Australia GST'),
+('SG', 'Singapore', 8.00, NULL, NULL, 'Singapore GST'),
+('AE', 'United Arab Emirates', 5.00, NULL, NULL, 'UAE VAT'),
+('SA', 'Saudi Arabia', 15.00, NULL, NULL, 'Saudi Arabia VAT');
+
 DELETE FROM clients WHERE email = 'wajihweslati@gmail.com';

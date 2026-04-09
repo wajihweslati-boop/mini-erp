@@ -36,6 +36,7 @@ const StockMovements = lazy(() => import('./pages/stock/StockMovements'));
 const AuditPage = lazy(() => import('./pages/audit/AuditPage'));
 const Users = lazy(() => import('./pages/users/Users'));
 const Subscriptions = lazy(() => import('./pages/subscriptions/Subscriptions'));
+const VatManagement = lazy(() => import('./pages/vatManagement/VatManagement'));
 
 const isAuthenticated = () => {
   return localStorage.getItem('token') !== null;
@@ -136,6 +137,11 @@ function App() {
                    <Route path="subscriptions" element={
                      <RoleGuard allowedRoles={['admin', 'manager']}>
                        <Subscriptions />
+                     </RoleGuard>
+                   } />
+                   <Route path="vat-management" element={
+                     <RoleGuard allowedRoles={['admin']}>
+                       <VatManagement />
                      </RoleGuard>
                    } />
                  </Route>

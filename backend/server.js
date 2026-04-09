@@ -19,6 +19,7 @@ const auditRoutes = require('./routes/auditRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const subscriptionRoutes = require('./routes/subscriptionRoutes');
+const vatRoutes = require('./routes/vatRoutes');
 const { startSubscriptionCron } = require('./jobs/subscriptionCron');
 
 const app = express();
@@ -133,6 +134,7 @@ app.use('/api/audit', auditRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
+app.use('/api/vat', vatRoutes);
 
 app.get('/api/test', (req, res) => {
   res.json({
