@@ -14,13 +14,19 @@ const invoiceRoutes = require('./routes/invoiceRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const userRoutes = require('./routes/userRoutes');
 const quoteRoutes = require('./routes/quoteRoutes');
+const avoirRoutes = require('./routes/avoirRoutes');
 const stockRoutes = require('./routes/stockRoutes');
 const auditRoutes = require('./routes/auditRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const subscriptionRoutes = require('./routes/subscriptionRoutes');
 const vatRoutes = require('./routes/vatRoutes');
+const webhookRoutes = require('./routes/webhookRoutes');
+const riskRoutes = require('./routes/riskRoutes');
+const { eventContextMiddleware } = require('./middleware/eventContextMiddleware');
+const { registerDomainEventListeners } = require('./events/registerEventListeners');
 const { startSubscriptionCron } = require('./jobs/subscriptionCron');
+const { initializeCronJobs } = require('./config/cron');
 
 const app = express();
 const server = http.createServer(app);
@@ -44,10 +50,15 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 
 app.set('io', io);
+app.use(eventContextMiddleware);
+
+// Stripe webhooks require raw body, so this route must be mounted before JSON parsing middleware.
+app.use('/api/webhooks', webhookRoutes);
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use((req, res, next) => {
   console.log(`📝 ${req.method} ${req.url}`);
@@ -120,6 +131,7 @@ const testConnection = async () => {
   }
 };
 testConnection();
+registerDomainEventListeners();
 
 app.use('/api/auth', authRoutes);
 app.use('/api/clients', clientRoutes);
@@ -129,12 +141,14 @@ app.use('/api/invoices', invoiceRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/quotes', quoteRoutes);
+app.use('/api/avoirs', avoirRoutes);
 app.use('/api/stock', stockRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/vat', vatRoutes);
+app.use('/api/risk', riskRoutes);
 
 app.get('/api/test', (req, res) => {
   res.json({
@@ -174,4 +188,7 @@ server.listen(PORT, () => {
   
   // Start recurring billing cron job
   startSubscriptionCron();
+  
+  // Initialize payment reminders and other cron jobs
+  initializeCronJobs(io);
 });

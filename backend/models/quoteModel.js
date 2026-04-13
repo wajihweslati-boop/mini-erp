@@ -32,6 +32,15 @@ const Quote = {
     return { quote: quote[0], items, client: client[0] };
   },
 
+  // Récupérer un devis par ID (simple)
+  getById: async (id, companyId) => {
+    const [rows] = await db.query(
+      'SELECT * FROM quotes WHERE id = ? AND companyId = ?',
+      [id, companyId]
+    );
+    return rows[0];
+  },
+
   // Créer un devis
   create: async (data) => {
     const { quote_number, client_id, amount, subtotal, tva, discount, status, valid_until, notes, companyId, createdBy } = data;

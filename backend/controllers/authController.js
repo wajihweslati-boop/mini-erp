@@ -11,6 +11,7 @@ const { sendResetSMS, sendOtpSms } = require('../services/smsService');
 const OtpModel = require('../models/otpModel');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'votre_secret_jwt';
+const DEFAULT_USER_ROLE = process.env.DEFAULT_USER_ROLE || 'user';
 
 // ========== INSCRIPTION ==========
 exports.register = async (req, res) => {
@@ -41,7 +42,7 @@ exports.register = async (req, res) => {
       email: normalizedEmail,
       phone: phone || null,
       password: hashedPassword,
-      role: 'commercial',
+      role: DEFAULT_USER_ROLE,
       companyId: null
     });
 

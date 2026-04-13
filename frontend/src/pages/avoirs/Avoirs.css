@@ -1,0 +1,220 @@
+.avoirs-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: var(--space-8);
+  background: var(--navy-800);
+}
+
+.avoirs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+}
+
+.avoirs-header__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.avoirs-header__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(214, 158, 46, 0.22), rgba(26, 54, 93, 0.2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-500);
+}
+
+.avoirs-header h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+}
+
+.avoirs-header p {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+}
+
+.avoirs-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.avoir-stat-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-primary);
+}
+
+.avoir-stat-card svg {
+  color: var(--gold-500);
+}
+
+.avoir-stat-card span {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+.avoir-stat-card strong {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.avoirs-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.avoirs-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.avoirs-search svg {
+  color: var(--text-secondary);
+}
+
+.avoirs-search input {
+  border: 0;
+  outline: 0;
+  width: 100%;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.avoirs-filters select {
+  min-width: 180px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.75rem;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.avoirs-table-wrap {
+  overflow-x: auto;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-xl);
+}
+
+.avoirs-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.avoirs-table th,
+.avoirs-table td {
+  padding: 0.85rem 0.95rem;
+  border-bottom: 1px solid var(--border-primary);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.avoirs-table th {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+.avoir-link {
+  color: var(--gold-500);
+  font-weight: var(--font-semibold);
+}
+
+.avoir-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.icon-button,
+.status-button {
+  border: 1px solid var(--border-primary);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.5rem;
+  cursor: pointer;
+}
+
+.status-button:hover,
+.icon-button:hover {
+  border-color: var(--gold-500);
+  color: var(--gold-500);
+}
+
+.icon-button:disabled,
+.status-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.avoirs-empty {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: var(--space-8);
+}
+
+.avoirs-empty a {
+  color: var(--gold-500);
+}
+
+@media (max-width: 900px) {
+  .avoirs-page {
+    padding: var(--space-5);
+  }
+
+  .avoirs-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .avoirs-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .avoirs-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .avoirs-filters select {
+    min-width: 0;
+    width: 100%;
+  }
+}

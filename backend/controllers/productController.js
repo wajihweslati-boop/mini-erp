@@ -1,4 +1,7 @@
 const Product = require('../models/productModel');
+const db = require('../config/db');
+const { publishFromRequest } = require('../events/publishers');
+const { DOMAIN_EVENTS } = require('../events/eventTypes');
 
 // GET tous les produits - Accessible à tous (admin, manager, commercial)
 exports.getProducts = async (req, res) => {
@@ -25,14 +28,6 @@ exports.getProduct = async (req, res) => {
 
 // POST créer un produit - Admin et Manager uniquement
 exports.createProduct = async (req, res) => {
-  // Vérification des droits
-  if (req.user.role !== 'admin' && req.user.role !== 'manager') {
-    return res.status(403).json({ 
-      success: false, 
-      message: 'Accès refusé. Seuls les administrateurs et managers peuvent créer des produits.' 
-    });
-  }
-
   try {
     const { reference } = req.body;
     
@@ -48,6 +43,19 @@ exports.createProduct = async (req, res) => {
     }
 
     const product = await Product.create(req.body, req.user.companyId);
+
+    try {
+      await publishFromRequest(req, DOMAIN_EVENTS.PRODUIT_CREE, {
+        companyId: req.user.companyId,
+        productId: product.id,
+        productName: product.nom,
+        initialStock: Number(product.stock || req.body.stock || 0),
+        notes: 'Création produit'
+      });
+    } catch (eventError) {
+      console.warn('⚠️ Event produit_cree non publié:', eventError.message);
+    }
+
     res.status(201).json({ 
       success: true, 
       data: product, 
@@ -61,14 +69,6 @@ exports.createProduct = async (req, res) => {
 
 // PUT modifier un produit - Admin et Manager uniquement
 exports.updateProduct = async (req, res) => {
-  // Vérification des droits
-  if (req.user.role !== 'admin' && req.user.role !== 'manager') {
-    return res.status(403).json({ 
-      success: false, 
-      message: 'Accès refusé. Seuls les administrateurs et managers peuvent modifier des produits.' 
-    });
-  }
-
   try {
     // Vérifier que le produit existe et appartient à l'entreprise
     const product = await Product.getById(req.params.id, req.user.companyId);
@@ -92,6 +92,17 @@ exports.updateProduct = async (req, res) => {
     
     // Récupérer le produit mis à jour
     const updatedProduct = await Product.getById(req.params.id, req.user.companyId);
+
+    try {
+      await publishFromRequest(req, DOMAIN_EVENTS.PRODUIT_MODIFIE, {
+        companyId: req.user.companyId,
+        productId: Number(req.params.id),
+        productName: updatedProduct?.nom || product.nom,
+        stock: Number(updatedProduct?.stock || 0)
+      });
+    } catch (eventError) {
+      console.warn('⚠️ Event produit_modifie non publié:', eventError.message);
+    }
     
     res.json({ 
       success: true, 
@@ -106,14 +117,6 @@ exports.updateProduct = async (req, res) => {
 
 // DELETE supprimer un produit - Admin uniquement
 exports.deleteProduct = async (req, res) => {
-  // Vérification des droits - Seul l'admin peut supprimer
-  if (req.user.role !== 'admin') {
-    return res.status(403).json({ 
-      success: false, 
-      message: 'Accès refusé. Seuls les administrateurs peuvent supprimer des produits.' 
-    });
-  }
-
   try {
     // Vérifier que le produit existe et appartient à l'entreprise
     const product = await Product.getById(req.params.id, req.user.companyId);
@@ -128,6 +131,18 @@ exports.deleteProduct = async (req, res) => {
         success: false, 
         message: 'Ce produit est utilisé dans des factures et ne peut pas être supprimé' 
       });
+    }
+
+    try {
+      await publishFromRequest(req, DOMAIN_EVENTS.PRODUIT_SUPPRIME, {
+        companyId: req.user.companyId,
+        productId: Number(req.params.id),
+        productName: product.nom,
+        lastKnownStock: Number(product.stock || 0),
+        notes: 'Suppression produit'
+      });
+    } catch (eventError) {
+      console.warn('⚠️ Event produit_supprime non publié:', eventError.message);
     }
 
     await Product.delete(req.params.id, req.user.companyId);
@@ -151,17 +166,9 @@ exports.getLowStockProducts = async (req, res) => {
 
 // PUT mettre à jour le stock - Admin et Manager uniquement
 exports.updateStock = async (req, res) => {
-  // Vérification des droits
-  if (req.user.role !== 'admin' && req.user.role !== 'manager') {
-    return res.status(403).json({ 
-      success: false, 
-      message: 'Accès refusé. Seuls les administrateurs et managers peuvent modifier le stock.' 
-    });
-  }
-
   try {
     const { stock } = req.body;
-    
+
     if (stock === undefined || isNaN(stock)) {
       return res.status(400).json({ success: false, message: 'Stock invalide' });
     }
@@ -171,13 +178,36 @@ exports.updateStock = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Produit non trouvé' });
     }
 
-    await Product.updateStock(req.params.id, stock, req.user.companyId);
+    const targetStock = Number(stock);
+    if (targetStock < 0) {
+      return res.status(400).json({ success: false, message: 'Stock invalide' });
+    }
+
+    const currentStock = Number(product.stock || 0);
+    const deltaQuantity = targetStock - currentStock;
+
+    if (deltaQuantity !== 0) {
+      await publishFromRequest(req, DOMAIN_EVENTS.AJUSTEMENT_STOCK, {
+        companyId: req.user.companyId,
+        productId: Number(req.params.id),
+        productName: product.nom,
+        deltaQuantity,
+        reason: 'Mise à jour manuelle du stock',
+        notes: `Stock cible: ${targetStock}`
+      });
+    }
+
+    const updatedProduct = await Product.getById(req.params.id, req.user.companyId);
     
     res.json({ 
       success: true, 
+      data: updatedProduct,
       message: 'Stock mis à jour avec succès' 
     });
   } catch (error) {
+    if (error.message && error.message.includes('Stock insuffisant')) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -289,45 +319,60 @@ exports.addStockMovement = async (req, res) => {
       });
     }
 
+    const parsedQuantity = Number(quantity);
+    if (!Number.isFinite(parsedQuantity) || parsedQuantity <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Quantity invalide'
+      });
+    }
+
     // Vérifier que le produit existe
     const [product] = await db.query(
-      'SELECT stock FROM products WHERE id = ? AND companyId = ?',
+      'SELECT id, nom, stock FROM products WHERE id = ? AND companyId = ?',
       [productId, req.user.companyId]
     );
     if (product.length === 0) {
       return res.status(404).json({ success: false, message: 'Produit non trouvé' });
     }
 
-    // Enregistrer le mouvement
-    await db.query(
-      `INSERT INTO stock_movements 
-       (product_id, quantity, type, reason, notes, companyId, userId) 
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [productId, quantity, type, reason || null, notes || null, req.user.companyId, req.user.id]
-    );
+    const isReturn = type === 'entry' && /retour/i.test(String(reason || ''));
 
-    // Mettre à jour le stock
-    const newStock = type === 'entry' 
-      ? product[0].stock + quantity 
-      : product[0].stock - quantity;
-
-    if (newStock < 0) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Stock insuffisant pour cette sortie' 
+    if (isReturn) {
+      await publishFromRequest(req, DOMAIN_EVENTS.RETOUR_PRODUIT, {
+        companyId: req.user.companyId,
+        productId: Number(productId),
+        productName: product[0].nom,
+        quantity: parsedQuantity,
+        reason: reason || 'Retour produit',
+        notes: notes || null
+      });
+    } else {
+      const deltaQuantity = type === 'entry' ? parsedQuantity : -parsedQuantity;
+      await publishFromRequest(req, DOMAIN_EVENTS.AJUSTEMENT_STOCK, {
+        companyId: req.user.companyId,
+        productId: Number(productId),
+        productName: product[0].nom,
+        deltaQuantity,
+        reason: reason || (type === 'entry' ? 'Entrée de stock' : 'Sortie de stock'),
+        notes: notes || null
       });
     }
 
-    await db.query(
-      'UPDATE products SET stock = ? WHERE id = ? AND companyId = ?',
-      [newStock, productId, req.user.companyId]
+    const [updatedRows] = await db.query(
+      'SELECT stock FROM products WHERE id = ? AND companyId = ?',
+      [productId, req.user.companyId]
     );
+    const newStock = Number(updatedRows[0]?.stock || 0);
 
     res.json({ 
       success: true, 
       message: `Mouvement de stock enregistré, nouveau stock: ${newStock}` 
     });
   } catch (error) {
+    if (error.message && error.message.includes('Stock insuffisant')) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
     console.error('❌ Erreur addStockMovement:', error);
     res.status(500).json({ success: false, message: error.message });
   }

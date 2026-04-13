@@ -2,24 +2,41 @@
 const db = require('../config/db');
 const bcrypt = require('bcryptjs');
 
+const DEFAULT_USER_ROLE = process.env.DEFAULT_USER_ROLE || 'user';
+
 const User = {
   // ========== CRÉER UN UTILISATEUR ==========
   create: async (userData) => {
-    const { name, email, password, role, companyId, phone } = userData;
+    const { name, email, password, role, companyId, phone, department } = userData;
     console.log('📝 User.create - companyId reçu:', companyId);
-    
-    const [result] = await db.query(
-      'INSERT INTO users (name, email, phone, password, role, companyId, actif, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())',
-      [name, email, phone || null, password, role || 'commercial', companyId || null, true]
-    );
+
+    const roleValue = role || DEFAULT_USER_ROLE;
+    let result;
+
+    try {
+      [result] = await db.query(
+        'INSERT INTO users (name, email, phone, password, role, department, companyId, actif, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+        [name, email, phone || null, password, roleValue, department || null, companyId || null, true]
+      );
+    } catch (error) {
+      if (error.code !== 'ER_BAD_FIELD_ERROR') {
+        throw error;
+      }
+
+      [result] = await db.query(
+        'INSERT INTO users (name, email, phone, password, role, companyId, actif, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())',
+        [name, email, phone || null, password, roleValue, companyId || null, true]
+      );
+    }
     
     return { 
       id: result.insertId, 
       name, 
       email, 
-      role: role || 'commercial',
+      role: roleValue,
       companyId: companyId || null,
-      phone: phone || null
+      phone: phone || null,
+      department: department || null
     };
   },
 
@@ -43,24 +60,54 @@ const User = {
 
   // ========== TROUVER UN UTILISATEUR PAR ID ==========
   findById: async (id) => {
-    const [rows] = await db.query(
-      'SELECT id, name, email, role, companyId, actif, createdAt, updatedAt FROM users WHERE id = ?',
-      [id]
-    );
+    let rows;
+
+    try {
+      [rows] = await db.query(
+        'SELECT id, name, email, role, department, companyId, actif, createdAt, updatedAt FROM users WHERE id = ?',
+        [id]
+      );
+    } catch (error) {
+      if (error.code !== 'ER_BAD_FIELD_ERROR') {
+        throw error;
+      }
+
+      [rows] = await db.query(
+        'SELECT id, name, email, role, companyId, actif, createdAt, updatedAt FROM users WHERE id = ?',
+        [id]
+      );
+    }
+
     return rows[0];
   },
 
   // ========== RÉCUPÉRER TOUS LES UTILISATEURS D'UNE ENTREPRISE ==========
   getByCompany: async (companyId) => {
     console.log('🔍 getByCompany - companyId:', companyId);
-    
-    const [rows] = await db.query(
-      `SELECT id, name, email, role, actif, createdAt, updatedAt 
-       FROM users 
-       WHERE companyId = ? 
-       ORDER BY createdAt DESC`,
-      [companyId]
-    );
+
+    let rows;
+
+    try {
+      [rows] = await db.query(
+        `SELECT id, name, email, role, department, actif, createdAt, updatedAt 
+         FROM users 
+         WHERE companyId = ? 
+         ORDER BY createdAt DESC`,
+        [companyId]
+      );
+    } catch (error) {
+      if (error.code !== 'ER_BAD_FIELD_ERROR') {
+        throw error;
+      }
+
+      [rows] = await db.query(
+        `SELECT id, name, email, role, actif, createdAt, updatedAt 
+         FROM users 
+         WHERE companyId = ? 
+         ORDER BY createdAt DESC`,
+        [companyId]
+      );
+    }
     
     console.log('📋 Utilisateurs trouvés:', rows.length);
     return rows;
@@ -68,7 +115,7 @@ const User = {
 
   // ========== METTRE À JOUR UN UTILISATEUR ==========
   update: async (id, data) => {
-    const { name, email, role, actif } = data;
+    const { name, email, role, actif, department } = data;
     
     let query = 'UPDATE users SET ';
     const params = [];
@@ -84,6 +131,10 @@ const User = {
     if (role !== undefined) {
       query += 'role = ?, ';
       params.push(role);
+    }
+    if (department !== undefined) {
+      query += 'department = ?, ';
+      params.push(department);
     }
     if (actif !== undefined) {
       query += 'actif = ?, ';
@@ -135,7 +186,7 @@ const User = {
   },
 
   // ========== LIER UN UTILISATEUR À UNE ENTREPRISE ==========
-  linkToCompany: async (userId, companyId, role = 'commercial') => {
+  linkToCompany: async (userId, companyId, role = DEFAULT_USER_ROLE) => {
     await db.query(
       'INSERT INTO user_companies (userId, companyId, role) VALUES (?, ?, ?)',
       [userId, companyId, role]

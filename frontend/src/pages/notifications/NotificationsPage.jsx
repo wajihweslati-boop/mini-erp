@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, CreditCard, FileText, Package, Trash2 } from 'lucide-react';
+import { Bell, CreditCard, FileText, Package, Trash2, ShieldAlert } from 'lucide-react';
 import Message from '../../components/common/Message';
 import Spinner from '../../components/common/Spinner';
 import { useNotifications } from '../../context/NotificationContext';
@@ -10,6 +10,7 @@ const typeLabels = {
   invoice: 'Facture',
   payment: 'Paiement',
   stock: 'Stock',
+  risk: 'Risque',
   system: 'Système'
 };
 
@@ -17,6 +18,7 @@ const typeIcons = {
   invoice: FileText,
   payment: CreditCard,
   stock: Package,
+  risk: ShieldAlert,
   system: Bell
 };
 
@@ -26,6 +28,9 @@ const getNotificationLink = (notification) => {
   }
   if (notification.type === 'stock') {
     return '/products';
+  }
+  if (notification.type === 'risk') {
+    return '/risk';
   }
   if (notification.type === 'invoice' || notification.type === 'payment') {
     return '/invoices';

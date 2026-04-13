@@ -89,5 +89,30 @@ export const invoiceService = {
       console.error('Erreur sendByEmail invoice:', error);
       throw error;
     }
+  },
+
+  // Récupérer invoice par payment token (pour lien paiement public)
+  getByPaymentToken: async (token) => {
+    try {
+      const response = await api.get(`/invoices/payment/${token}`, {
+        // Ne pas utiliser le header Authorization pour ce endpoint public
+        headers: { Authorization: '' }
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Erreur getByPaymentToken:', error);
+      throw error;
+    }
+  },
+
+  // Envoyer un rappel manuel pour facture
+  sendReminder: async (id) => {
+    try {
+      const response = await api.post(`/invoices/${id}/send-reminder`);
+      return response.data;
+    } catch (error) {
+      console.error('Erreur sendReminder:', error);
+      throw error;
+    }
   }
 };

@@ -26,8 +26,11 @@ const Products = lazy(() => import('./pages/products/Products'));
 const Invoices = lazy(() => import('./pages/invoices/Invoices'));
 const InvoiceCreate = lazy(() => import('./pages/invoiceCreate/InvoiceCreate'));
 const Payment = lazy(() => import('./pages/payment/Payment'));
+const PaymentPublic = lazy(() => import('./pages/payment/PaymentNew'));
 const Quotes = lazy(() => import('./pages/quotes/Quotes'));
 const QuoteCreate = lazy(() => import('./pages/quoteCreate/QuoteCreate'));
+const Avoirs = lazy(() => import('./pages/avoirs/Avoirs'));
+const AvoirCreate = lazy(() => import('./pages/avoirCreate/AvoirCreate'));
 const SearchPage = lazy(() => import('./pages/search/SearchPage'));
 const Profile = lazy(() => import('./pages/profile/Profile'));
 const Settings = lazy(() => import('./pages/settings/Settings'));
@@ -37,6 +40,7 @@ const AuditPage = lazy(() => import('./pages/audit/AuditPage'));
 const Users = lazy(() => import('./pages/users/Users'));
 const Subscriptions = lazy(() => import('./pages/subscriptions/Subscriptions'));
 const VatManagement = lazy(() => import('./pages/vatManagement/VatManagement'));
+const RiskDashboard = lazy(() => import('./pages/risk/RiskDashboard'));
 
 const isAuthenticated = () => {
   return localStorage.getItem('token') !== null;
@@ -73,6 +77,7 @@ function App() {
                 <Route path="/request-reset" element={<RequestReset />} />
                 <Route path="/verify-otp" element={<VerifyOtp />} />
                 <Route path="/new-password" element={<NewPassword />} />
+                <Route path="/pay/:token" element={<PaymentPublic />} />
                 
                 {/* Page de sélection d'entreprise (authentifié mais pas d'entreprise) */}
                 <Route 
@@ -108,9 +113,20 @@ function App() {
                   <Route path="invoices" element={<Invoices />} />
                   <Route path="invoice-create" element={<InvoiceCreate />} />
                   <Route path="payment/:invoiceId" element={<Payment />} />
-                  <Route path="quotes" element={<Quotes />} />
-                  <Route path="quote-create" element={<QuoteCreate />} />
-                  <Route path="search" element={<SearchPage />} />
+                   <Route path="quotes" element={<Quotes />} />
+                   <Route path="quote-create" element={<QuoteCreate />} />
+                   <Route path="avoirs" element={<Avoirs />} />
+                   <Route path="avoir-create" element={
+                     <RoleGuard allowedRoles={['admin', 'manager']}>
+                       <AvoirCreate />
+                     </RoleGuard>
+                   } />
+                   <Route path="risk" element={
+                     <RoleGuard allowedRoles={['admin', 'manager']}>
+                       <RiskDashboard />
+                     </RoleGuard>
+                   } />
+                   <Route path="search" element={<SearchPage />} />
                   <Route path="profile" element={<Profile />} />
                   <Route path="settings" element={<Settings />} />
                   <Route path="notifications" element={<NotificationsPage />} />
@@ -144,9 +160,8 @@ function App() {
                        <VatManagement />
                      </RoleGuard>
                    } />
-                 </Route>
-                
-                  </Routes>
+                   </Route>
+                </Routes>
                 </Suspense>
               </BrowserRouter>
             </LanguageProvider>
@@ -158,4 +173,6 @@ function App() {
 }
 
 export default App;
+
+
 

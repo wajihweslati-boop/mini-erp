@@ -32,10 +32,22 @@ const PaymentFormComponent = ({ invoice, onSuccess }) => {
   const elements = useElements();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [cardReady, setCardReady] = useState(false);
+  const [cardError, setCardError] = useState(null);
 
   const showMessage = (type, text) => {
     setMessage({ type, text });
     setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+  };
+
+  const handleCardChange = (event) => {
+    if (event.error) {
+      setCardError(event.error.message);
+      setCardReady(false);
+    } else {
+      setCardError(null);
+      setCardReady(event.complete);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -46,11 +58,25 @@ const PaymentFormComponent = ({ invoice, onSuccess }) => {
       return;
     }
 
+    // Get CardElement to check for errors
+    const cardElement = elements.getElement(CardElement);
+    if (!cardElement) {
+      showMessage('error', 'Erreur: élément de carte non trouvé');
+      return;
+    }
+
+    // Validate amount is a valid number
+    const amount = parseFloat(invoice.amount);
+    if (isNaN(amount) || amount <= 0) {
+      showMessage('error', 'Montant invalide');
+      return;
+    }
+
     setLoading(true);
     try {
       // 1. Créer le PaymentIntent
       const paymentData = await paymentService.createPaymentIntent(
-        invoice.amount,
+        amount,
         invoice.id
       );
 
@@ -59,9 +85,9 @@ const PaymentFormComponent = ({ invoice, onSuccess }) => {
         paymentData.clientSecret,
         {
           payment_method: {
-            card: elements.getElement(CardElement),
+            card: cardElement,
             billing_details: {
-              name: invoice.client?.nom + ' ' + invoice.client?.prenom,
+              name: (invoice.client?.nom || '') + ' ' + (invoice.client?.prenom || ''),
               email: invoice.client?.email
             }
           }
@@ -69,7 +95,8 @@ const PaymentFormComponent = ({ invoice, onSuccess }) => {
       );
 
       if (error) {
-        showMessage('error', error.message);
+        showMessage('error', error.message || 'Erreur de paiement');
+        console.error('Stripe error:', error);
       } else if (paymentIntent.status === 'succeeded') {
         // 3. Mettre à jour le statut de la facture
         await paymentService.updateInvoiceStatus(invoice.id, 'paid');
@@ -150,26 +177,36 @@ const PaymentFormComponent = ({ invoice, onSuccess }) => {
           <div className="card-icon">
             <CreditCard size={20} />
           </div>
-          <CardElement
-            options={{
-              style: {
-                base: {
-                  fontSize: '16px',
-                  color: 'var(--text-primary)',
-                  fontFamily: 'var(--font-body)',
-                  '::placeholder': {
-                    color: 'var(--input-placeholder)',
+          <div className="card-input-container">
+            <CardElement
+              onChange={handleCardChange}
+              options={{
+                style: {
+                  base: {
+                    fontSize: '16px',
+                    color: '#424770',
+                    fontFamily: '"Segoe UI", Roboto, "Helvetica Neue", sans-serif',
+                    '::placeholder': {
+                      color: '#9ca3af',
+                    },
+                  },
+                  invalid: {
+                    color: '#fa755a',
+                    iconColor: '#fa755a',
                   },
                 },
-                invalid: {
-                  color: 'var(--danger-500)',
-                  iconColor: 'var(--danger-500)',
-                },
-              },
-            }}
-          />
+                hidePostalCode: false,
+              }}
+            />
+          </div>
         </div>
         
+        {cardError && (
+          <div className="card-error" style={{ marginTop: '0.8rem', color: '#fa755a', fontSize: '0.9rem', fontWeight: 500 }}>
+            ⚠️ {cardError}
+          </div>
+        )}
+
         <div className="security-badges">
           <div className="security-badge">
             <Lock size={16} />
@@ -185,7 +222,7 @@ const PaymentFormComponent = ({ invoice, onSuccess }) => {
       <div className="form-actions">
         <button
           type="submit"
-          disabled={!stripe || loading}
+          disabled={!stripe || loading || !cardReady}
           className="btn-pay"
         >
           {loading ? (
@@ -230,8 +267,25 @@ const Payment = () => {
     
     try {
       const response = await invoiceService.getById(invoiceId);
-      setInvoice(response?.data || response);
+      const invoiceData = response?.data || response;
+      console.log('📋 Payment - Invoice Data:', invoiceData);
+      
+      // Backend returns { invoice, items, client } structure
+      // Merge client info into invoice object for easier access
+      const completeInvoice = invoiceData?.invoice || invoiceData;
+      if (invoiceData?.client) {
+        completeInvoice.client = invoiceData.client;
+        console.log('👤 Client attached:', completeInvoice.client);
+      } else {
+        console.warn('⚠️ No client data in response');
+      }
+      if (invoiceData?.items) {
+        completeInvoice.items = invoiceData.items;
+      }
+      console.log('✅ Complete Invoice:', completeInvoice);
+      setInvoice(completeInvoice);
     } catch (error) {
+      console.error('❌ Error loading invoice:', error);
       setMessage({ type: 'error', text: 'Facture non trouvée' });
       setTimeout(() => navigate('/invoices'), 2000);
     } finally {

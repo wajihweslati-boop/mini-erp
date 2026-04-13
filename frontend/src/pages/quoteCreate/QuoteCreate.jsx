@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { 
   FileText, User, Package, Plus, Trash2, Save, Send, 
   Calculator, Calendar, Building2, Mail, Phone, MapPin,
-  Percent, AlertCircle, Check, Users, ShoppingBag, X
+  Percent, AlertCircle, Check, Users, ShoppingBag, X, UserPlus
 } from 'lucide-react';
 import { quoteService } from '../../services/quoteService';
 import { clientService } from '../../services/clientService';

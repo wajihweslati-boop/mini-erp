@@ -2,24 +2,11 @@ const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
 const { protect } = require('../middleware/authMiddleware');
-const { isAdmin, canAccessUser } = require('../middleware/roleMiddleware');
+const { checkRBAC } = require('../middleware/rbacMiddleware');
+const { checkABAC, resolveUserAttributes } = require('../middleware/abacMiddleware');
 
 // Toutes les routes nécessitent une authentification
 router.use(protect);
-
-// Routes accessibles à tous les utilisateurs connectés
-router.get('/profile', (req, res) => {
-  res.json({ success: true, data: req.user });
-});
-
-// Entreprises de l'utilisateur connecté
-router.get('/companies', userController.getUserCompanies);
-
-// Routes pour les admins uniquement
-router.get('/', isAdmin, userController.getUsers);
-router.post('/', isAdmin, userController.createUser);
-router.put('/:id/role', isAdmin, userController.changeRole);
-router.delete('/:id', isAdmin, userController.deleteUser);
 
 // Routes profil
 router.get('/profile', userController.getProfile);
@@ -29,8 +16,12 @@ router.put('/change-password', userController.changePassword);
 // Routes pour les entreprises de l'utilisateur
 router.get('/companies', userController.getUserCompanies);
 
-// Routes avec vérification d'accès
-router.get('/:id', canAccessUser, userController.getUser);
-router.put('/:id', canAccessUser, userController.updateUser);
+// Routes utilisateurs protégées par RBAC + ABAC
+router.get('/', checkRBAC('read', 'user'), userController.getUsers);
+router.post('/', checkRBAC('create', 'user'), checkABAC('create', 'user'), userController.createUser);
+router.put('/:id/role', checkRBAC('update', 'user'), checkABAC('update', 'user', { resolveResource: resolveUserAttributes }), userController.changeRole);
+router.delete('/:id', checkRBAC('delete', 'user'), checkABAC('delete', 'user', { resolveResource: resolveUserAttributes }), userController.deleteUser);
+router.get('/:id', checkRBAC('read', 'user'), checkABAC('read', 'user', { resolveResource: resolveUserAttributes }), userController.getUser);
+router.put('/:id', checkRBAC('update', 'user'), checkABAC('update', 'user', { resolveResource: resolveUserAttributes }), userController.updateUser);
 
 module.exports = router;

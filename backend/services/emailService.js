@@ -216,4 +216,29 @@ const sendResetEmail = async (to, token) => {
   }
 };
 
-module.exports = { sendInvoiceEmail, sendTestEmail, sendResetEmail, sendOtpEmail };
+// ========== ENVOI GÉNÉRIQUE (PAIEMENT + AUTRES) ==========
+const sendEmail = async ({ to, subject, html, attachments = [] }) => {
+  try {
+    if (!transporter) {
+      console.log(`📧 [DEV MODE] Email à ${to}:`);
+      console.log(`   Subject: ${subject}`);
+      console.log(`   (SMTP non configuré - non envoyé)`);
+      return true;
+    }
+    const mailOptions = {
+      from: `"Mini ERP" <${EMAIL_USER}>`,
+      to,
+      subject,
+      html,
+      ...(attachments.length > 0 ? { attachments } : {})
+    };
+    await transporter.sendMail(mailOptions);
+    console.log(`✅ Email envoyé à ${to}`);
+    return true;
+  } catch (error) {
+    console.error(`❌ Erreur envoi email:`, error.message);
+    throw error;
+  }
+};
+
+module.exports = { sendInvoiceEmail, sendTestEmail, sendResetEmail, sendOtpEmail, sendEmail };

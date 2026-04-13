@@ -1,0 +1,170 @@
+- generic [ref=e4]:
+  - complementary [ref=e5]:
+    - generic [ref=e6]:
+      - img [ref=e8]
+      - generic [ref=e11]: MiniERP
+    - link "A Administrateur Administrateur" [ref=e12] [cursor=pointer]:
+      - /url: /profile
+      - generic [ref=e13]: A
+      - generic [ref=e14]:
+        - paragraph [ref=e15]: Administrateur
+        - paragraph [ref=e16]: Administrateur
+    - navigation [ref=e17]:
+      - link "Tableau de bord" [ref=e19] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e21]
+        - generic [ref=e26]: Tableau de bord
+      - link "Mon Entreprise" [ref=e28] [cursor=pointer]:
+        - /url: /mon-entreprise
+        - img [ref=e30]
+        - generic [ref=e34]: Mon Entreprise
+      - generic [ref=e36] [cursor=pointer]:
+        - img [ref=e38]
+        - generic [ref=e40]: Gestion
+        - img [ref=e42]
+      - generic [ref=e44]:
+        - generic [ref=e45] [cursor=pointer]:
+          - img [ref=e47]
+          - generic [ref=e50]: Facturation
+          - img [ref=e52]
+        - generic [ref=e54]:
+          - link "Factures" [ref=e55] [cursor=pointer]:
+            - /url: /invoices
+            - img [ref=e57]
+            - generic [ref=e60]: Factures
+          - link "Nouvelle facture" [ref=e61] [cursor=pointer]:
+            - /url: /invoice-create
+            - img [ref=e63]
+            - generic [ref=e66]: Nouvelle facture
+          - link "Devis" [ref=e67] [cursor=pointer]:
+            - /url: /quotes
+            - img [ref=e69]
+            - generic [ref=e73]: Devis
+          - link "Avoirs" [ref=e74] [cursor=pointer]:
+            - /url: /avoirs
+            - img [ref=e76]
+            - generic [ref=e79]: Avoirs
+          - link "Nouvel avoir" [ref=e80] [cursor=pointer]:
+            - /url: /avoir-create
+            - img [ref=e82]
+            - generic [ref=e85]: Nouvel avoir
+          - link "Risques factures" [ref=e86] [cursor=pointer]:
+            - /url: /risk
+            - img [ref=e88]
+            - generic [ref=e90]: Risques factures
+      - link "Utilisateurs" [ref=e92] [cursor=pointer]:
+        - /url: /users
+        - img [ref=e94]
+        - generic [ref=e97]: Utilisateurs
+      - link "Journal d'audit" [ref=e99] [cursor=pointer]:
+        - /url: /audit
+        - img [ref=e101]
+        - generic [ref=e104]: Journal d'audit
+    - generic [ref=e106] [cursor=pointer]:
+      - img [ref=e108]
+      - generic [ref=e111]: Déconnexion
+  - generic [ref=e112]:
+    - navigation [ref=e113]:
+      - generic [ref=e115]:
+        - generic [ref=e116]: Bienvenue sur Mini ERP
+        - generic [ref=e117]: Administrateur
+      - generic [ref=e118]:
+        - generic [ref=e119]:
+          - generic [ref=e120]: 13 avril 2026
+          - generic [ref=e121]: 14:35
+        - generic [ref=e124]:
+          - generic:
+            - img
+          - textbox "Rechercher clients, produits, factures..." [ref=e125]
+        - button "▼" [ref=e127] [cursor=pointer]:
+          - generic [ref=e128]: ▼
+        - button "Mode sombre" [ref=e129] [cursor=pointer]:
+          - img [ref=e130]
+        - button "6" [ref=e480] [cursor=pointer]:
+          - img [ref=e134]
+          - generic [ref=e137]: "6"
+        - button "A Administrateur" [ref=e139] [cursor=pointer]:
+          - generic [ref=e140]: A
+          - generic [ref=e141]: Administrateur
+          - img [ref=e142]
+    - main [ref=e144]:
+      - generic [ref=e481]:
+        - generic [ref=e482]:
+          - generic [ref=e483]:
+            - img [ref=e485]
+            - generic [ref=e488]:
+              - heading "Avoirs" [level=1] [ref=e489]
+              - paragraph [ref=e490]: Suivi des avoirs clients et traitement comptable.
+          - button "Nouvel avoir" [ref=e491] [cursor=pointer]:
+            - img [ref=e493]
+            - generic [ref=e496]: Nouvel avoir
+        - generic [ref=e497]:
+          - generic [ref=e498]: "Statut mis a jour: Deduit"
+          - button "×" [ref=e499] [cursor=pointer]
+        - generic [ref=e500]:
+          - article [ref=e501]:
+            - img [ref=e502]
+            - generic [ref=e505]:
+              - generic [ref=e506]: Total avoirs
+              - strong [ref=e507]: 130,90 €
+          - article [ref=e508]:
+            - img [ref=e509]
+            - generic [ref=e512]:
+              - generic [ref=e513]: En attente
+              - strong [ref=e514]: "0"
+          - article [ref=e515]:
+            - img [ref=e516]
+            - generic [ref=e519]:
+              - generic [ref=e520]: Approuves
+              - strong [ref=e521]: "0"
+        - generic [ref=e522]:
+          - generic [ref=e523]:
+            - img [ref=e524]
+            - 'textbox "Rechercher: ID, facture, client, motif" [ref=e527]'
+          - combobox [ref=e528]:
+            - option "Tous les statuts" [selected]
+            - option "Brouillon"
+            - option "En attente"
+            - option "Approuve"
+            - option "Rembourse"
+            - option "Deduit"
+            - option "Annule"
+        - table [ref=e530]:
+          - rowgroup [ref=e531]:
+            - row "ID Facture liee Client Motif Montant TTC Mode Statut Date Actions" [ref=e532]:
+              - columnheader "ID" [ref=e533]
+              - columnheader "Facture liee" [ref=e534]
+              - columnheader "Client" [ref=e535]
+              - columnheader "Motif" [ref=e536]
+              - columnheader "Montant TTC" [ref=e537]
+              - columnheader "Mode" [ref=e538]
+              - columnheader "Statut" [ref=e539]
+              - columnheader "Date" [ref=e540]
+              - columnheader "Actions" [ref=e541]
+          - rowgroup [ref=e542]:
+            - row "#2 FACT-2026-0006 Weslati Wajih Retour produit 65,45 € Deduction Deduit 13/04/2026 Telecharger PDF" [ref=e543]:
+              - cell "#2" [ref=e544]
+              - cell "FACT-2026-0006" [ref=e545]
+              - cell "Weslati Wajih" [ref=e546]
+              - cell "Retour produit" [ref=e547]
+              - cell "65,45 €" [ref=e548]
+              - cell "Deduction" [ref=e549]
+              - cell "Deduit" [ref=e550]:
+                - generic [ref=e553]: Deduit
+              - cell "13/04/2026" [ref=e554]
+              - cell "Telecharger PDF" [ref=e555]:
+                - button "Telecharger PDF" [ref=e557] [cursor=pointer]:
+                  - img [ref=e558]
+            - row "#1 FACT-2026-0007 seddik wajih Retour produit 65,45 € Deduction Deduit 13/04/2026 Telecharger PDF" [ref=e561]:
+              - cell "#1" [ref=e562]
+              - cell "FACT-2026-0007" [ref=e563]
+              - cell "seddik wajih" [ref=e564]
+              - cell "Retour produit" [ref=e565]
+              - cell "65,45 €" [ref=e566]
+              - cell "Deduction" [ref=e567]
+              - cell "Deduit" [ref=e568]:
+                - generic [ref=e571]: Deduit
+              - cell "13/04/2026" [ref=e572]
+              - cell "Telecharger PDF" [ref=e573]:
+                - button "Telecharger PDF" [ref=e575] [cursor=pointer]:
+                  - img [ref=e576]

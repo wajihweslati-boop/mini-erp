@@ -1,13 +1,30 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+
+const normalizeRole = (role) => {
+  if (role === 'commercial') {
+    return 'user';
+  }
+  return role;
+};
 
 const RoleGuard = ({ children, allowedRoles }) => {
-  // Récupérer l'utilisateur connecté
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-  const userRole = user.role || 'commercial';
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return null;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const normalizedAllowedRoles = (allowedRoles || []).map((role) => normalizeRole(role));
+  const userRole = normalizeRole(user.role || 'user');
 
   // Vérifier si le rôle de l'utilisateur est autorisé
-  if (allowedRoles.includes(userRole)) {
+  if (normalizedAllowedRoles.includes(userRole)) {
     return children;
   }
 

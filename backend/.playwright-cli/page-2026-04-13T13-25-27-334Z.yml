@@ -1,0 +1,51 @@
+- generic [ref=e4]:
+  - generic "change_language" [ref=e5]:
+    - button "▼" [ref=e7] [cursor=pointer]:
+      - generic [ref=e8]: ▼
+  - generic [ref=e9]:
+    - generic [ref=e10]:
+      - generic "Logo" [ref=e11]:
+        - img [ref=e12]
+      - heading "Votre cockpit de gestion au quotidien" [level=1] [ref=e14]
+      - paragraph [ref=e15]: "Mini ERP accompagne les TPE & PME dans la gestion simple et sécurisée de leur activité : devis, factures, clients, produits et suivi du chiffre d'affaires, le tout en quelques clics."
+    - generic [ref=e16]:
+      - generic [ref=e17]: Plateforme SaaS sécurisée, 100% en ligne
+      - list "features_list_label" [ref=e18]:
+        - listitem [ref=e19]:
+          - img [ref=e21]
+          - text: Vue d'ensemble immédiate de votre activité (CA, factures, clients).
+        - listitem [ref=e23]:
+          - img [ref=e25]
+          - text: "Pensé pour les TPE/PME : prise en main rapide, sans formation lourde."
+        - listitem [ref=e27]:
+          - img [ref=e29]
+          - text: Données hébergées en Europe, sauvegardées et chiffrées.
+  - generic "login_form" [ref=e31]:
+    - generic [ref=e32]:
+      - heading "Connexion à votre espace" [level=2] [ref=e33]
+      - paragraph [ref=e34]: Entrez vos identifiants pour accéder à votre tableau de bord.
+      - generic [ref=e35]:
+        - generic [ref=e36]: Email
+        - generic [ref=e37]:
+          - generic:
+            - img
+          - textbox "Email" [ref=e38]:
+            - /placeholder: vous@entreprise.com
+      - generic [ref=e39]:
+        - generic [ref=e40]: Mot de passe
+        - generic [ref=e41]:
+          - generic:
+            - img
+          - textbox "Mot de passe" [ref=e42]:
+            - /placeholder: ••••••••
+      - generic [ref=e43]:
+        - generic [ref=e44] [cursor=pointer]:
+          - checkbox "Se souvenir de moi" [ref=e45]
+          - generic [ref=e46]: Se souvenir de moi
+        - link "Mot de passe oublié ?" [ref=e48] [cursor=pointer]:
+          - /url: /request-reset
+      - button "Se connecter" [ref=e49] [cursor=pointer]
+      - paragraph [ref=e50]:
+        - text: Pas encore de compte ?
+        - link "S'inscrire" [ref=e51] [cursor=pointer]:
+          - /url: /register

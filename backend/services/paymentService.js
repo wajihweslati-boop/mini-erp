@@ -23,9 +23,15 @@ const createPaymentIntent = async (amount, currency = 'eur', metadata = {}) => {
     throw new Error('Stripe non configuré. Veuillez définir STRIPE_SECRET_KEY dans .env');
   }
 
+  // Validate amount
+  const numAmount = parseFloat(amount);
+  if (isNaN(numAmount) || numAmount <= 0) {
+    throw new Error(`Montant invalide: ${amount}. Le montant doit être un nombre positif.`);
+  }
+
   try {
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(amount * 100), // Stripe utilise les centimes
+      amount: Math.round(numAmount * 100), // Stripe utilise les centimes
       currency,
       metadata,
       payment_method_types: ['card']

@@ -1,0 +1,292 @@
+/* ============================================
+   AvoirCreate.css - Style moderne pour la création d'avoir
+   Couleurs harmonisées avec la page des avoirs
+   ============================================ */
+
+/* ---------- Layout principal ---------- */
+.avoir-create-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: var(--space-8);
+  background: var(--navy-800);
+}
+
+/* ---------- Header ---------- */
+.avoir-create-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.avoir-create-header h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.avoir-create-header p {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* ---------- Layout formulaire (2 colonnes) ---------- */
+.avoir-create-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* ---------- Cartes ---------- */
+.avoir-create-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  transition: all 0.2s ease;
+}
+
+.avoir-create-card:hover {
+  border-color: var(--gold-500);
+}
+
+.avoir-create-card h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 var(--space-5) 0;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.avoir-create-card h2 svg {
+  color: var(--gold-500);
+}
+
+/* ---------- Grille interne ---------- */
+.avoir-create-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* ---------- Champs de formulaire ---------- */
+.avoir-create-card label {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  margin-bottom: var(--space-1);
+  display: block;
+}
+
+.avoir-create-card input,
+.avoir-create-card select,
+.avoir-create-card textarea {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.75rem;
+  color: var(--text-primary);
+  width: 100%;
+  transition: all 0.2s ease;
+}
+
+.avoir-create-card input:focus,
+.avoir-create-card select:focus,
+.avoir-create-card textarea:focus {
+  outline: none;
+  border-color: var(--gold-500);
+}
+
+.avoir-create-card input:read-only {
+  background: rgba(255, 255, 255, 0.01);
+  cursor: default;
+}
+
+/* ---------- Lignes de facture ---------- */
+.avoir-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: var(--space-2);
+}
+
+.avoir-lines::-webkit-scrollbar {
+  width: 6px;
+}
+
+.avoir-lines::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+  border-radius: 10px;
+}
+
+.avoir-lines::-webkit-scrollbar-thumb {
+  background: var(--border-primary);
+  border-radius: 10px;
+}
+
+.avoir-lines::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-500);
+}
+
+/* ---------- Ligne individuelle ---------- */
+.avoir-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  transition: all 0.15s ease;
+}
+
+.avoir-line:hover {
+  border-color: var(--gold-500);
+}
+
+.avoir-line__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.avoir-line__main strong {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.avoir-line__main span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.avoir-line__main span:first-of-type {
+  color: var(--gold-500);
+  font-weight: 500;
+}
+
+.avoir-line__input {
+  min-width: 100px;
+  max-width: 120px;
+}
+
+.avoir-line__input input {
+  text-align: center;
+  font-weight: 600;
+}
+
+/* ---------- État vide ---------- */
+.empty-state {
+  text-align: center;
+  padding: var(--space-8);
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border-primary);
+}
+
+/* ---------- Actions (boutons) ---------- */
+.avoir-create-actions {
+  grid-column: span 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding-top: var(--space-2);
+}
+
+/* ---------- Message ---------- */
+.message {
+  margin-bottom: var(--space-5);
+  border-radius: var(--radius-lg);
+  animation: fadeIn 0.2s ease;
+}
+
+/* ---------- Animation ---------- */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.avoir-create-card {
+  animation: fadeIn 0.25s ease-out;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .avoir-create-layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .avoir-create-actions {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .avoir-create-page {
+    padding: var(--space-5);
+  }
+
+  .avoir-create-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .avoir-create-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 768px) {
+  .avoir-create-card {
+    padding: var(--space-4);
+  }
+
+  .avoir-line {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .avoir-line__input {
+    width: 100%;
+    max-width: none;
+  }
+
+  .avoir-create-actions {
+    justify-content: stretch;
+  }
+
+  .avoir-create-actions button {
+    width: 100%;
+  }
+}

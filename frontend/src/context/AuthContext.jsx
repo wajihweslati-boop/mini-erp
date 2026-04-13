@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import api from '../services/api';
 
 const AuthContext = createContext();
 
@@ -22,13 +23,27 @@ export const AuthProvider = ({ children }) => {
     try {
       const token = localStorage.getItem('token');
       if (token) {
-        const userStr = localStorage.getItem('user');
-        if (userStr) {
-          setUser(JSON.parse(userStr));
+        const response = await api.get('/users/profile');
+        const serverUser = response?.data?.data || null;
+
+        if (serverUser) {
+          setUser(serverUser);
+          localStorage.setItem('user', JSON.stringify(serverUser));
+        } else {
+          setUser(null);
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          localStorage.removeItem('currentCompany');
         }
+      } else {
+        setUser(null);
       }
     } catch (error) {
       console.error('Erreur chargement utilisateur:', error);
+      setUser(null);
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('currentCompany');
     } finally {
       setLoading(false);
     }

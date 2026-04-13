@@ -12,7 +12,9 @@ import {
   Receipt,
   FileText,
   FilePlus,
+  FileMinus,
   FileEdit,
+  ShieldAlert,
   User,
   ClipboardList,
   LogOut,
@@ -60,7 +62,10 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
       submenu: [
         { path: '/invoices', name: 'Factures', icon: FileText, roles: ['admin', 'manager', 'commercial'] },
         { path: '/invoice-create', name: 'Nouvelle facture', icon: FilePlus, roles: ['admin', 'manager', 'commercial'] },
-        { path: '/quotes', name: 'Devis', icon: FileEdit, roles: ['admin', 'manager', 'commercial'] }
+        { path: '/quotes', name: 'Devis', icon: FileEdit, roles: ['admin', 'manager', 'commercial'] },
+        { path: '/avoirs', name: 'Avoirs', icon: FileMinus, roles: ['admin', 'manager', 'commercial'] },
+        { path: '/avoir-create', name: 'Nouvel avoir', icon: FilePlus, roles: ['admin', 'manager'] },
+        { path: '/risk', name: 'Risques factures', icon: ShieldAlert, roles: ['admin', 'manager'] }
       ]
     },
     {

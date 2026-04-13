@@ -28,9 +28,11 @@ import {
   BarChart3,
   CheckCircle,
   ArrowUp,
-  ArrowDown
+  ArrowDown,
+  AlertTriangle
 } from 'lucide-react';
 import { getDashboardData } from '../../services/dashboardService';
+import { riskService } from '../../services/riskService';
 import Message from '../../components/common/Message';
 import Spinner from '../../components/common/Spinner';
 import './Dashboard.css';
@@ -62,6 +64,7 @@ const Dashboard = () => {
     invoices: 0,
     pendingInvoices: 0,
     paidInvoices: 0,
+    criticalRiskInvoices: 0,
     monthlyGrowth: 15.8,
     conversionRate: 68.5,
     customerSatisfaction: 4.2
@@ -78,19 +81,24 @@ const Dashboard = () => {
   const loadDashboardData = async () => {
     try {
       setLoading(true);
-      // Appel API réel
-      const response = await getDashboardData();
-      const data = response.data;
-      setStats({
-        ...stats,
+      const [dashboardResponse, riskResponse] = await Promise.all([
+        getDashboardData(),
+        riskService.getRiskStats().catch(() => null)
+      ]);
+      const data = dashboardResponse.data;
+      const criticalRiskInvoices = Number(riskResponse?.data?.critical || 0);
+
+      setStats((previous) => ({
+        ...previous,
         ...data.stats,
         clients: data.stats.clients || 124,
         invoices: data.stats.invoices || 89,
         pendingInvoices: data.stats.pendingInvoices || 23,
         paidInvoices: data.stats.paidInvoices || 66,
         totalEarning: data.stats.totalRevenue || 53567.54,
-        currentMonthEarnings: data.stats.currentMonthRevenue || 6468.96
-      });
+        currentMonthEarnings: data.stats.currentMonthRevenue || 6468.96,
+        criticalRiskInvoices
+      }));
     } catch (error) {
       console.error('Erreur chargement dashboard:', error);
       showMessage('error', 'Erreur de chargement des données');
@@ -375,6 +383,22 @@ const Dashboard = () => {
             </span>
           </div>
         </div>
+      </div>
+
+      <div className="risk-widget-card">
+        <div className="risk-widget-card__content">
+          <div className="risk-widget-card__icon">
+            <AlertTriangle size={24} />
+          </div>
+          <div className="risk-widget-card__text">
+            <span className="risk-widget-card__label">Factures critiques</span>
+            <span className="risk-widget-card__value">{stats.criticalRiskInvoices}</span>
+            <span className="risk-widget-card__hint">Niveau critical (action immédiate)</span>
+          </div>
+        </div>
+        <Link to="/risk" className="risk-widget-card__link">
+          Ouvrir la gestion des risques
+        </Link>
       </div>
 
       {/* Graphiques principaux */}

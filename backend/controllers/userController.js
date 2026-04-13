@@ -2,6 +2,7 @@
 const User = require('../models/userModel');
 const Company = require('../models/companyModel');
 const bcrypt = require('bcryptjs');
+const db = require('../config/db');
 
 // ========== RÉCUPÉRER TOUS LES UTILISATEURS DE L'ENTREPRISE ==========
 exports.getUsers = async (req, res) => {
@@ -18,11 +19,14 @@ exports.getUsers = async (req, res) => {
     }
     
     const users = await User.getByCompany(req.user.companyId);
-    console.log('✅ Utilisateurs trouvés:', users.length);
+    const visibleUsers = req.user.role === 'manager'
+      ? users.filter((item) => item.role !== 'admin')
+      : users;
+    console.log('✅ Utilisateurs trouvés:', visibleUsers.length);
     
     res.json({ 
       success: true, 
-      data: users 
+      data: visibleUsers
     });
   } catch (error) {
     console.error('❌ Erreur getUsers:', error);
@@ -87,7 +91,7 @@ exports.createUser = async (req, res) => {
       name,
       email,
       password: hashedPassword,
-      role: role || 'commercial',
+      role: role || (process.env.DEFAULT_USER_ROLE || 'user'),
       companyId: req.user.companyId
     });
 
@@ -118,16 +122,21 @@ exports.updateUser = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Utilisateur non trouvé' });
     }
 
-    // Vérifier les permissions
-    if (req.user.role !== 'admin' && req.user.id !== user.id) {
+    // Vérifier le périmètre entreprise pour les non-admin.
+    if (req.user.role !== 'admin' && Number(user.companyId) !== Number(req.user.companyId)) {
       return res.status(403).json({ success: false, message: 'Accès non autorisé' });
     }
 
-    // Seul un admin peut changer le rôle
-    if (req.body.role && req.user.role !== 'admin') {
+    // Un utilisateur standard ne peut modifier que son propre profil.
+    if (req.user.role === 'user' && Number(req.user.id) !== Number(user.id)) {
+      return res.status(403).json({ success: false, message: 'Accès non autorisé' });
+    }
+
+    // Un utilisateur standard ne peut pas modifier de rôle.
+    if (req.body.role && req.user.role === 'user') {
       return res.status(403).json({ 
         success: false, 
-        message: 'Seul un administrateur peut changer le rôle' 
+        message: 'Accès non autorisé' 
       });
     }
 
@@ -161,7 +170,7 @@ exports.changeRole = async (req, res) => {
     const { role } = req.body;
     
     // Vérifier que le rôle est valide
-    if (!['admin', 'manager', 'commercial'].includes(role)) {
+    if (!['admin', 'manager', 'user', 'commercial'].includes(role)) {
       return res.status(400).json({ success: false, message: 'Rôle invalide' });
     }
 

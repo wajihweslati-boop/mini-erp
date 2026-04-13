@@ -139,18 +139,29 @@ class NotificationService {
     invoiceId,
     invoiceNumber,
     amount,
-    clientUserId
+    clientUserId,
+    clientName
   }) {
-    const adminIds = await this.getCompanyUserIdsByRoles(companyId, ['admin']);
-    const targetUserIds = [...new Set([actorId, ...adminIds, clientUserId].filter(Boolean))];
+    const privilegedIds = await this.getCompanyUserIdsByRoles(companyId, ['admin', 'manager']);
+    const targetUserIds = [...new Set([actorId, ...privilegedIds, clientUserId].filter(Boolean))];
     const formattedAmount = Number(amount || 0).toFixed(2);
+    const safeClientName = clientName || 'Client';
+    const safeActorName = actorName || 'Paiement en ligne';
 
     return this.sendNotificationToUsers(
       targetUserIds,
       'payment',
       'Facture payée',
-      `${actorName} a marqué la facture ${invoiceNumber} comme payée (${formattedAmount} €).`,
-      { invoiceId, invoiceNumber, amount: Number(amount || 0), paidBy: actorId, link: '/invoices' }
+      `La facture ${invoiceNumber} de ${safeClientName} est payée (${formattedAmount} €) via ${safeActorName}.`,
+      {
+        invoiceId,
+        invoiceNumber,
+        amount: Number(amount || 0),
+        paidBy: actorId,
+        clientName: safeClientName,
+        actorName: safeActorName,
+        link: '/invoices'
+      }
     );
   }
 

@@ -14,7 +14,8 @@ CREATE TABLE users (
   email VARCHAR(100) UNIQUE NOT NULL,
   phone VARCHAR(20) DEFAULT NULL,
   password VARCHAR(255) NOT NULL,
-  role ENUM('admin', 'manager', 'commercial') DEFAULT 'commercial',
+  role ENUM('admin', 'manager', 'user') DEFAULT 'user',
+  department VARCHAR(100) DEFAULT NULL,
   companyId INT NULL,
   actif BOOLEAN DEFAULT TRUE,
   createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -55,6 +56,9 @@ CREATE TABLE clients (
   pays VARCHAR(50) DEFAULT 'Tunisie',
   societe VARCHAR(100),
   actif BOOLEAN DEFAULT TRUE,
+  quote_blocked BOOLEAN DEFAULT FALSE,
+  quote_block_reason VARCHAR(255),
+  quote_blocked_at TIMESTAMP NULL,
   companyId INT,
   createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -90,17 +94,36 @@ CREATE TABLE invoices (
   tva DECIMAL(10,2) NOT NULL DEFAULT 0,
   discount DECIMAL(10,2) DEFAULT 0,
   amount DECIMAL(10,2) NOT NULL,
+  risk_score INT DEFAULT 0,
+  risk_level ENUM('low', 'medium', 'high', 'critical') DEFAULT 'low',
+  last_risk_calculation TIMESTAMP NULL,
   status ENUM('draft', 'pending', 'paid', 'cancelled') DEFAULT 'pending',
   invoice_date DATE NOT NULL,
   due_date DATE,
   notes TEXT,
   companyId INT,
+  department VARCHAR(100) DEFAULT NULL,
   createdBy INT,
   createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE,
   FOREIGN KEY (companyId) REFERENCES companies(id) ON DELETE CASCADE,
   FOREIGN KEY (createdBy) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- ============================================
+-- TABLE: client_risk_history
+-- ============================================
+CREATE TABLE IF NOT EXISTS client_risk_history (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  client_id INT NOT NULL,
+  unpaid_count INT DEFAULT 0,
+  total_overdue_amount DECIMAL(10,2) DEFAULT 0,
+  max_days_overdue INT DEFAULT 0,
+  last_overdue_date DATE,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uniq_client_risk_history_client (client_id),
+  FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE
 );
 
 -- ============================================
@@ -129,7 +152,7 @@ CREATE TABLE user_companies (
   id INT PRIMARY KEY AUTO_INCREMENT,
   userId INT NOT NULL,
   companyId INT NOT NULL,
-  role ENUM('admin', 'manager', 'commercial') DEFAULT 'commercial',
+  role ENUM('admin', 'manager', 'user') DEFAULT 'user',
   joinedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (companyId) REFERENCES companies(id) ON DELETE CASCADE,
@@ -236,7 +259,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 
 -- 1. Utilisateur admin (mot de passe: admin123)
 INSERT INTO users (name, email, password, role) VALUES 
-('Administrateur', 'admin@erp.com', '$2a$10$k/UWRg6SBNJRPvPBVSpxieGIqCW39aEt.4PmIz/GGhyWjcb7UQHiW', 'admin');
+('Administrateur', 'admin@erp.com', '$2a$10$v0yirKjoZyxKDyUm1x4k6evbIW5x5dx9fNxru7Iifqa1wmYrhacH6', 'admin');
 
 -- 2. Entreprise par défaut
 INSERT INTO companies (name, email, phone, ville, pays) VALUES 
@@ -411,3 +434,36 @@ VALUES
 ('SA', 'Saudi Arabia', 15.00, NULL, NULL, 'Saudi Arabia VAT');
 
 DELETE FROM clients WHERE email = 'wajihweslati@gmail.com';
+
+
+
+ALTER TABLE invoices ADD COLUMN payment_link VARCHAR(255) NULL;
+ALTER TABLE invoices ADD COLUMN email_sent_at TIMESTAMP NULL;
+ALTER TABLE invoices ADD COLUMN reminder_count INT DEFAULT 0;
+ALTER TABLE invoices ADD COLUMN last_reminder_at TIMESTAMP NULL;
+ALTER TABLE invoices ADD COLUMN stripe_payment_intent_id VARCHAR(255) NULL;
+ALTER TABLE invoices ADD COLUMN paid_at TIMESTAMP NULL;
+
+
+
+
+
+-- 002_add_risk_scoring.sql
+-- Script compatible avec toutes les versions de MySQL
+
+-- Ajouter les colonnes à la table invoices (sans IF NOT EXISTS)
+ALTER TABLE invoices ADD COLUMN risk_score INT DEFAULT 0;
+ALTER TABLE invoices ADD COLUMN risk_level VARCHAR(20) DEFAULT 'low';
+ALTER TABLE invoices ADD COLUMN last_risk_calculation TIMESTAMP NULL;
+
+-- Créer la table client_risk_history
+CREATE TABLE IF NOT EXISTS client_risk_history (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  client_id INT NOT NULL,
+  unpaid_count INT DEFAULT 0,
+  total_overdue_amount DECIMAL(10,2) DEFAULT 0,
+  max_days_overdue INT DEFAULT 0,
+  last_overdue_date DATE,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE
+);

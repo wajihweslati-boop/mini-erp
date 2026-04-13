@@ -1,6 +1,7 @@
 // backend/middleware/authMiddleware.js
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
+const { normalizeRole } = require('../utils/accessControl');
 
 exports.protect = async (req, res, next) => {
   try {
@@ -20,10 +21,23 @@ exports.protect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     
     // Récupérer l'utilisateur avec son rôle
-    const [users] = await db.query(
-      'SELECT id, name, email, role, companyId FROM users WHERE id = ?',
-      [decoded.id]
-    );
+    let users;
+
+    try {
+      [users] = await db.query(
+        'SELECT id, name, email, role, companyId, department FROM users WHERE id = ?',
+        [decoded.id]
+      );
+    } catch (error) {
+      if (error.code !== 'ER_BAD_FIELD_ERROR') {
+        throw error;
+      }
+
+      [users] = await db.query(
+        'SELECT id, name, email, role, companyId FROM users WHERE id = ?',
+        [decoded.id]
+      );
+    }
     
     if (users.length === 0) {
       return res.status(401).json({ 
@@ -32,7 +46,11 @@ exports.protect = async (req, res, next) => {
       });
     }
     
-    req.user = users[0];
+    req.user = {
+      ...users[0],
+      role: normalizeRole(users[0].role),
+      department: users[0].department || null
+    };
     next();
     
   } catch (error) {
@@ -42,3 +60,5 @@ exports.protect = async (req, res, next) => {
     });
   }
 };
+
+exports.authenticateJWT = exports.protect;

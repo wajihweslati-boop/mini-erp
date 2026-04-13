@@ -1,6 +1,25 @@
 const db = require('../config/db');
 const Quote = require('../models/quoteModel');
 
+const toSqlDate = (date) => date.toISOString().slice(0, 10);
+
+const resolveValidUntil = (rawValue) => {
+  const value = typeof rawValue === 'string' ? rawValue.trim() : rawValue;
+
+  if (!value) {
+    const fallbackDate = new Date();
+    fallbackDate.setDate(fallbackDate.getDate() + 30);
+    return toSqlDate(fallbackDate);
+  }
+
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+
+  return toSqlDate(parsed);
+};
+
 // Récupérer tous les devis
 exports.getQuotes = async (req, res) => {
   try {
@@ -26,17 +45,27 @@ exports.getQuote = async (req, res) => {
 
 // Créer un devis
 exports.createQuote = async (req, res) => {
-  if (req.user.role !== 'admin' && req.user.role !== 'manager') {
-    return res.status(403).json({ success: false, message: 'Accès refusé' });
-  }
-
   try {
     const { client_id, items, notes, valid_until, discount } = req.body;
+    const validUntilDate = resolveValidUntil(valid_until);
+
+    if (!validUntilDate) {
+      return res.status(400).json({ success: false, message: 'Date de validité invalide' });
+    }
 
     // Vérifier le client
-    const [client] = await db.query('SELECT id FROM clients WHERE id = ? AND companyId = ?', [client_id, req.user.companyId]);
-    if (client.length === 0) {
+    const [clientRows] = await db.query(
+      'SELECT id, quote_blocked, quote_block_reason FROM clients WHERE id = ? AND companyId = ?',
+      [client_id, req.user.companyId]
+    );
+    if (clientRows.length === 0) {
       return res.status(400).json({ success: false, message: 'Client non trouvé' });
+    }
+    if (clientRows[0].quote_blocked) {
+      return res.status(403).json({
+        success: false,
+        message: clientRows[0].quote_block_reason || 'Création de devis bloquée pour ce client.'
+      });
     }
 
     if (!items || items.length === 0) {
@@ -63,7 +92,7 @@ exports.createQuote = async (req, res) => {
       `INSERT INTO quotes 
        (quote_number, client_id, amount, subtotal, tva, discount, status, valid_until, notes, companyId, createdBy)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [quoteNumber, client_id, amount, subtotal, totalTva, discount || 0, 'draft', valid_until, notes || null, req.user.companyId, req.user.id]
+      [quoteNumber, client_id, amount, subtotal, totalTva, discount || 0, 'draft', validUntilDate, notes || null, req.user.companyId, req.user.id]
     );
 
     for (const item of items) {
@@ -113,9 +142,6 @@ exports.convertToInvoice = async (req, res) => {
 
 // Supprimer un devis
 exports.deleteQuote = async (req, res) => {
-  if (req.user.role !== 'admin') {
-    return res.status(403).json({ success: false, message: 'Accès refusé' });
-  }
   try {
     await Quote.delete(req.params.id, req.user.companyId);
     res.json({ success: true, message: 'Devis supprimé' });

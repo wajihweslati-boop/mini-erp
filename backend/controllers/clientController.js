@@ -1,5 +1,7 @@
 const Client = require('../models/clientModel');
-const { canCreate, canEdit, canDelete } = require('../middleware/roleMiddleware');
+const db = require('../config/db');
+const { publishFromRequest } = require('../events/publishers');
+const { DOMAIN_EVENTS } = require('../events/eventTypes');
 
 // GET tous les clients (accessible à tous)
 exports.getClients = async (req, res) => {
@@ -26,16 +28,21 @@ exports.getClient = async (req, res) => {
 
 // POST créer un client (admin/manager seulement)
 exports.createClient = async (req, res) => {
-  // Vérification manuelle des rôles
-  if (req.user.role !== 'admin' && req.user.role !== 'manager') {
-    return res.status(403).json({ 
-      success: false, 
-      message: 'Accès refusé. Rôle administrateur ou manager requis.' 
-    });
-  }
-
   try {
     const client = await Client.create(req.body, req.user.companyId);
+
+    try {
+      await publishFromRequest(req, DOMAIN_EVENTS.CLIENT_CREE, {
+        companyId: req.user.companyId,
+        clientId: client.id,
+        clientName: `${client.nom || ''} ${client.prenom || ''}`.trim(),
+        clientEmail: client.email || null,
+        entityType: 'client'
+      });
+    } catch (eventError) {
+      console.warn('⚠️ Event client_cree non publié:', eventError.message);
+    }
+
     res.status(201).json({ 
       success: true, 
       data: client, 
@@ -48,13 +55,6 @@ exports.createClient = async (req, res) => {
 
 // PUT modifier un client (admin/manager seulement)
 exports.updateClient = async (req, res) => {
-  if (req.user.role !== 'admin' && req.user.role !== 'manager') {
-    return res.status(403).json({ 
-      success: false, 
-      message: 'Accès refusé. Rôle administrateur ou manager requis.' 
-    });
-  }
-
   try {
     const client = await Client.getById(req.params.id, req.user.companyId);
     if (!client) {
@@ -62,6 +62,21 @@ exports.updateClient = async (req, res) => {
     }
 
     await Client.update(req.params.id, req.body, req.user.companyId);
+
+    const updatedClient = await Client.getById(req.params.id, req.user.companyId);
+
+    try {
+      await publishFromRequest(req, DOMAIN_EVENTS.CLIENT_MODIFIE, {
+        companyId: req.user.companyId,
+        clientId: Number(req.params.id),
+        clientName: `${updatedClient?.nom || client.nom || ''} ${updatedClient?.prenom || client.prenom || ''}`.trim(),
+        clientEmail: updatedClient?.email || client.email || null,
+        entityType: 'client'
+      });
+    } catch (eventError) {
+      console.warn('⚠️ Event client_modifie non publié:', eventError.message);
+    }
+
     res.json({ success: true, message: 'Client modifié avec succès' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -70,13 +85,6 @@ exports.updateClient = async (req, res) => {
 
 // DELETE supprimer un client (admin seulement)
 exports.deleteClient = async (req, res) => {
-  if (req.user.role !== 'admin') {
-    return res.status(403).json({ 
-      success: false, 
-      message: 'Accès refusé. Rôle administrateur requis.' 
-    });
-  }
-
   try {
     const client = await Client.getById(req.params.id, req.user.companyId);
     if (!client) {
@@ -84,6 +92,19 @@ exports.deleteClient = async (req, res) => {
     }
 
     await Client.delete(req.params.id, req.user.companyId);
+
+    try {
+      await publishFromRequest(req, DOMAIN_EVENTS.CLIENT_SUPPRIME, {
+        companyId: req.user.companyId,
+        clientId: Number(req.params.id),
+        clientName: `${client.nom || ''} ${client.prenom || ''}`.trim(),
+        clientEmail: client.email || null,
+        entityType: 'client'
+      });
+    } catch (eventError) {
+      console.warn('⚠️ Event client_supprime non publié:', eventError.message);
+    }
+
     res.json({ success: true, message: 'Client supprimé avec succès' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
